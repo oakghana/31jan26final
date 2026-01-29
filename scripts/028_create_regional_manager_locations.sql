@@ -49,11 +49,20 @@ CREATE TRIGGER update_regional_manager_locations_updated_at BEFORE UPDATE ON pub
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 -- Log the change
-INSERT INTO public.system_logs (action, details, performed_by)
-SELECT
-  'CREATE_TABLE',
-  'Created regional_manager_locations table for many-to-many relationship between regional managers and locations',
-  id
-FROM auth.users
-WHERE email LIKE '%admin%'
-LIMIT 1;
+INSERT INTO public.audit_logs (
+    action,
+    table_name,
+    new_values,
+    created_at
+)
+VALUES (
+    'CREATE_TABLE',
+    'regional_manager_locations',
+    jsonb_build_object(
+        'description', 'Created regional_manager_locations table for many-to-many relationship between regional managers and locations',
+        'columns', ARRAY['id', 'regional_manager_id', 'location_id', 'assigned_at', 'assigned_by', 'is_active', 'created_at', 'updated_at'],
+        'indexes', ARRAY['idx_regional_manager_locations_manager', 'idx_regional_manager_locations_location', 'idx_regional_manager_locations_active'],
+        'policies', ARRAY['Regional managers can view their own assignments', 'Admins can manage regional manager assignments']
+    ),
+    NOW()
+);
