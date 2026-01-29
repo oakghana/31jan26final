@@ -420,6 +420,7 @@ export function StaffManagement() {
                   <SelectItem value="admin">Admin</SelectItem>
                   <SelectItem value="it-admin">IT-Admin</SelectItem>
                   <SelectItem value="department_head">Department Head</SelectItem>
+                  <SelectItem value="regional_manager">Regional Manager</SelectItem>
                   <SelectItem value="staff">Staff</SelectItem>
                   <SelectItem value="nsp">NSP</SelectItem>
                   <SelectItem value="intern">Intern</SelectItem>
@@ -563,6 +564,7 @@ export function StaffManagement() {
                         <SelectContent>
                           <SelectItem value="staff">Staff</SelectItem>
                           <SelectItem value="department_head">Department Head</SelectItem>
+                          <SelectItem value="regional_manager">Regional Manager</SelectItem>
                           {(currentUserRole === "admin" || currentUserRole === "it-admin") && (
                             <SelectItem value="it-admin">IT Admin</SelectItem>
                           )}
@@ -722,6 +724,7 @@ export function StaffManagement() {
                       <SelectContent>
                         <SelectItem value="staff">Staff</SelectItem>
                         <SelectItem value="department_head">Department Head</SelectItem>
+                        <SelectItem value="regional_manager">Regional Manager</SelectItem>
                         {(currentUserRole === "admin" || currentUserRole === "it-admin") && (
                           <SelectItem value="it-admin">IT Admin</SelectItem>
                         )}
@@ -827,13 +830,15 @@ export function StaffManagement() {
                               ? "default"
                               : member.role === "department_head"
                                 ? "secondary"
-                                : member.role === "nsp"
-                                  ? "default"
-                                  : member.role === "intern"
-                                    ? "outline"
-                                    : member.role === "contract"
-                                      ? "destructive"
-                                      : "outline"
+                                : member.role === "regional_manager"
+                                  ? "secondary"
+                                  : member.role === "nsp"
+                                    ? "default"
+                                    : member.role === "intern"
+                                      ? "outline"
+                                      : member.role === "contract"
+                                        ? "destructive"
+                                        : "outline"
                           }
                           className="font-medium"
                         >

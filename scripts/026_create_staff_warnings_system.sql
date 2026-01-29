@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS public.staff_warnings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   recipient_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   sender_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE SET NULL,
-  sender_role VARCHAR(50) NOT NULL, -- 'admin', 'department_head'
+  sender_role VARCHAR(50) NOT NULL, -- 'admin', 'department_head', 'regional_manager'
   sender_label VARCHAR(100) NOT NULL, -- 'Management of QCC' or 'Head of [Department]'
   subject VARCHAR(255) NOT NULL,
   message TEXT NOT NULL,
@@ -38,7 +38,7 @@ CREATE POLICY "Admins and dept heads can send warnings" ON public.staff_warnings
     sender_id = auth.uid() AND
     EXISTS (
       SELECT 1 FROM public.user_profiles
-      WHERE id = auth.uid() AND role IN ('admin', 'department_head')
+      WHERE id = auth.uid() AND role IN ('admin', 'department_head', 'regional_manager')
     )
   );
 

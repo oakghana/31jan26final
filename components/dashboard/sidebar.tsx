@@ -66,7 +66,7 @@ const navigationItems = [
     title: "Dashboard",
     href: "/dashboard",
     icon: Home,
-    roles: ["admin", "department_head", "staff"],
+    roles: ["admin", "department_head", "regional_manager", "staff"],
     category: "main",
   },
   {
@@ -87,28 +87,28 @@ const navigationItems = [
     title: "Excuse Duty Review",
     href: "/dashboard/excuse-duty-review",
     icon: FileText,
-    roles: ["admin", "department_head"],
+    roles: ["admin", "department_head", "regional_manager"],
     category: "admin",
   },
   {
     title: "Schedule",
     href: "/dashboard/schedule",
     icon: Clock,
-    roles: ["admin", "department_head"],
+    roles: ["admin", "department_head", "regional_manager"],
     category: "main",
   },
   {
     title: "Reports",
     href: "/dashboard/reports",
     icon: BarChart3,
-    roles: ["admin", "it-admin", "department_head", "staff"],
+    roles: ["admin", "it-admin", "department_head", "regional_manager", "staff"],
     category: "main",
   },
   {
     title: "Help",
     href: "/dashboard/help",
     icon: HelpCircle,
-    roles: ["admin", "department_head", "staff"],
+    roles: ["admin", "department_head", "regional_manager", "staff"],
     category: "main",
   },
   {
@@ -122,28 +122,28 @@ const navigationItems = [
     title: "QR Events",
     href: "/dashboard/qr-events",
     icon: QrCode,
-    roles: ["admin", "department_head"],
+    roles: ["admin", "department_head", "regional_manager"],
     category: "admin",
   },
   {
     title: "Defaulters",
     href: "/dashboard/defaulters",
     icon: AlertCircle,
-    roles: ["admin", "department_head"],
+    roles: ["admin", "department_head", "regional_manager"],
     category: "admin",
   },
   {
     title: "Warnings Archive",
     href: "/dashboard/warnings-archive",
     icon: Archive,
-    roles: ["admin", "department_head"],
+    roles: ["admin", "department_head", "regional_manager"],
     category: "admin",
   },
   {
     title: "Department Summaries",
     href: "/dashboard/department-summaries",
     icon: TrendingUp,
-    roles: ["admin", "department_head"],
+    roles: ["admin", "department_head", "regional_manager"],
     category: "admin",
   },
   {
@@ -299,26 +299,26 @@ export function Sidebar({ user, profile }: SidebarProps) {
 
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-40 w-64 bg-gradient-to-b from-sidebar to-sidebar/95 backdrop-blur-xl border-r border-sidebar-border/50 shadow-2xl transform transition-all duration-300 ease-out lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 w-64 bg-gradient-to-b from-purple-600 via-purple-700 to-purple-800 backdrop-blur-xl border-r border-purple-500/30 shadow-2xl transform transition-all duration-300 ease-out lg:translate-x-0 text-white",
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         <div className="flex flex-col h-full">
-          <div className="flex items-center gap-3 p-6 border-b border-sidebar-border/50 bg-gradient-to-r from-primary/5 to-accent/5">
-            <div className="relative p-2 bg-gradient-to-br from-primary/10 to-accent/10 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105">
+          <div className="flex items-center gap-3 p-6 border-b border-purple-400/30 bg-gradient-to-r from-purple-500/20 to-purple-600/20">
+            <div className="relative p-2 bg-purple-400/20 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105">
               <Image src="/images/qcc-logo.png" alt="QCC Logo" width={36} height={36} className="rounded-lg" />
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-xl opacity-0 hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-300/20 to-transparent rounded-xl opacity-0 hover:opacity-100 transition-opacity duration-300" />
             </div>
             <div>
-              <h2 className="font-bold text-sidebar-foreground text-lg tracking-tight">QCC Attendance</h2>
-              <p className="text-xs text-muted-foreground font-medium">Electronic System</p>
+              <h2 className="font-bold text-white text-lg tracking-tight">QCC Attendance</h2>
+              <p className="text-xs text-purple-200 font-medium">Electronic System</p>
             </div>
           </div>
 
           <nav className="flex-1 p-4 space-y-8 overflow-y-auto">
             <div className="space-y-2">
               <div className="px-3 mb-3">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Main</h3>
+                <h3 className="text-xs font-semibold text-purple-200 uppercase tracking-wider">Main</h3>
               </div>
               {mainItems.map((item) => {
                 const Icon = item.icon
@@ -331,8 +331,8 @@ export function Sidebar({ user, profile }: SidebarProps) {
                     className={cn(
                       "group flex items-center gap-3 px-4 py-4 rounded-xl text-sm font-medium transition-all duration-300 relative overflow-hidden touch-manipulation min-h-[48px]",
                       isActive
-                        ? "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-lg shadow-primary/25 scale-[1.02]"
-                        : "text-sidebar-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/50 hover:text-foreground hover:shadow-md hover:scale-[1.01]",
+                        ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/25 scale-[1.02]"
+                        : "text-white hover:bg-gradient-to-r hover:from-purple-500/30 hover:to-purple-600/30 hover:text-white hover:shadow-md hover:scale-[1.01]",
                     )}
                   >
                     <Icon
@@ -342,7 +342,7 @@ export function Sidebar({ user, profile }: SidebarProps) {
                       )}
                     />
                     <span className="flex-1">{item.title}</span>
-                    {isActive && <ChevronRight className="h-4 w-4 opacity-70" />}
+                    {isActive && <ChevronRight className="h-4 w-4 opacity-70 text-white" />}
                     {isActive && (
                       <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-50" />
                     )}
@@ -354,12 +354,12 @@ export function Sidebar({ user, profile }: SidebarProps) {
             {adminItems.length > 0 && (
               <div className="space-y-2">
                 <div className="px-3 mb-3 flex items-center justify-between">
-                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  <h3 className="text-xs font-semibold text-purple-200 uppercase tracking-wider">
                     Administration
                   </h3>
                   <Badge
                     variant="secondary"
-                    className="text-xs px-2 py-0.5 bg-primary/10 text-primary border-primary/20"
+                    className="text-xs px-2 py-0.5 bg-orange-500/20 text-orange-100 border-orange-400/30"
                   >
                     Admin
                   </Badge>
@@ -376,7 +376,7 @@ export function Sidebar({ user, profile }: SidebarProps) {
                           <button
                             className={cn(
                               "w-full group flex items-center gap-3 px-4 py-4 rounded-xl text-sm font-medium transition-all duration-300 touch-manipulation min-h-[48px]",
-                              isActive ? "bg-primary text-primary-foreground hover:bg-primary/90" : "hover:bg-muted/50",
+                              isActive ? "bg-gradient-to-r from-green-500 to-green-600 text-white hover:bg-green-600/90 shadow-lg shadow-green-500/25" : "text-white hover:bg-gradient-to-r hover:from-purple-500/20 hover:to-purple-600/20 hover:shadow-md",
                             )}
                           >
                             <Icon className="h-5 w-5 flex-shrink-0" />
@@ -435,7 +435,7 @@ export function Sidebar({ user, profile }: SidebarProps) {
 
             <div className="space-y-2">
               <div className="px-3 mb-3">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Settings</h3>
+                <h3 className="text-xs font-semibold text-purple-200 uppercase tracking-wider">Settings</h3>
               </div>
               {settingsItems.map((item) => {
                 const Icon = item.icon
@@ -448,6 +448,10 @@ export function Sidebar({ user, profile }: SidebarProps) {
                     className={cn(
                       "group flex items-center gap-3 px-4 py-4 rounded-xl text-sm font-medium transition-all duration-300 relative overflow-hidden touch-manipulation min-h-[48px]",
                       isActive
+                        ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/25 scale-[1.02]"
+                        : "text-white hover:bg-gradient-to-r hover:from-purple-500/30 hover:to-purple-600/30 hover:text-white hover:shadow-md hover:scale-[1.01]",
+                    )}
+                  >
                         ? "bg-gradient-to-r from-accent to-accent/90 text-accent-foreground shadow-lg shadow-accent/25 scale-[1.02]"
                         : "text-sidebar-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/50 hover:text-foreground hover:shadow-md hover:scale-[1.01]",
                     )}
@@ -494,26 +498,26 @@ export function Sidebar({ user, profile }: SidebarProps) {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="w-full justify-start gap-3 h-auto p-4 hover:bg-muted/50 rounded-xl transition-all duration-200 touch-manipulation min-h-[56px]"
+                  className="w-full justify-start gap-3 h-auto p-4 hover:bg-purple-500/20 rounded-xl transition-all duration-200 touch-manipulation min-h-[56px] text-white"
                 >
                   <div className="relative">
-                    <Avatar className="h-10 w-10 ring-2 ring-primary/20 transition-all duration-300 hover:ring-primary/40">
+                    <Avatar className="h-10 w-10 ring-2 ring-purple-300/30 transition-all duration-300 hover:ring-purple-300/50">
                       <AvatarImage src={profile?.profile_image_url || "/placeholder.svg"} />
-                      <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground text-sm font-bold">
+                      <AvatarFallback className="bg-gradient-to-br from-purple-400 to-purple-500 text-white text-sm font-bold">
                         {userInitials}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-sidebar shadow-sm" />
+                    <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-purple-600 shadow-sm" />
                   </div>
                   <div className="flex-1 text-left">
-                    <p className="text-sm font-semibold text-sidebar-foreground">
+                    <p className="text-sm font-semibold text-white">
                       {profile ? `${profile.first_name} ${profile.last_name}` : "Loading..."}
                     </p>
-                    <p className="text-xs text-muted-foreground font-medium">
+                    <p className="text-xs text-purple-200 font-medium">
                       {profile?.departments?.name || "No department"}
                     </p>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform duration-300 group-hover:translate-x-1" />
+                  <ChevronRight className="h-4 w-4 text-purple-200 transition-transform duration-300 group-hover:translate-x-1" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent

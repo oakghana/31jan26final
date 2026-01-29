@@ -110,6 +110,8 @@ export function AttendanceReports() {
   const [selectedDistrict, setSelectedDistrict] = useState("all")
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
+  const [userProfile, setUserProfile] = useState<any>(null)
+  const [regionalManagerLocations, setRegionalManagerLocations] = useState<any[]>([])
 
   const [analyticsData, setAnalyticsData] = useState({
     dailyTrends: [],
@@ -123,12 +125,49 @@ export function AttendanceReports() {
   const [users, setUsers] = useState([])
 
   useEffect(() => {
+    fetchUserProfile()
     fetchReport()
     fetchDepartments()
     fetchUsers()
     fetchLocations()
     fetchDistricts()
   }, [startDate, endDate, selectedDepartment, selectedUser, selectedLocation, selectedDistrict])
+
+  const fetchUserProfile = async () => {
+    try {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+
+      const { data: profile } = await supabase
+        .from("user_profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single()
+
+      setUserProfile(profile)
+
+      // If user is a regional manager, fetch their assigned locations
+      if (profile?.role === "regional_manager") {
+        const { data: assignments } = await supabase
+          .from("regional_manager_locations")
+          .select(`
+            location_id,
+            geofence_locations (
+              id,
+              name,
+              address
+            )
+          `)
+          .eq("regional_manager_id", user.id)
+          .eq("is_active", true)
+
+        setRegionalManagerLocations(assignments?.map(a => a.geofence_locations).filter(Boolean) || [])
+      }
+    } catch (error) {
+      console.error("Failed to fetch user profile:", error)
+    }
+  }
 
   const fetchReport = async () => {
     setLoading(true)
@@ -429,13 +468,13 @@ export function AttendanceReports() {
   return (
     <div className="space-y-6">
       {/* Enhanced Filters */}
-      <Card>
+      <Card className="bg-gradient-to-br from-green-600 via-green-700 to-green-800 text-white border-green-500/30 shadow-lg">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 text-white">
+            <BarChart3 className="h-5 w-5 text-green-100" />
             Advanced Attendance Analytics & Export
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-green-100">
             Comprehensive attendance reports with location and district filtering, plus Excel/PDF export
           </CardDescription>
         </CardHeader>
@@ -476,7 +515,7 @@ export function AttendanceReports() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Locations</SelectItem>
-                  {locations.map((location) => (
+                  {(userProfile?.role === "regional_manager" ? regionalManagerLocations : locations).map((location) => (
                     <SelectItem key={location.id} value={location.id}>
                       {location.name}
                     </SelectItem>
@@ -575,7 +614,7 @@ export function AttendanceReports() {
               onClick={() => exportReport("excel")}
               variant="outline"
               disabled={exporting || records.length === 0 || loading}
-              className="bg-green-50 hover:bg-green-100 border-green-200 text-green-700"
+              className="bg-green-600 hover:bg-green-700 text-white border-green-500/30 hover:border-green-400/50"
             >
               {exporting ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -588,7 +627,7 @@ export function AttendanceReports() {
               onClick={() => exportReport("csv")}
               variant="outline"
               disabled={exporting || records.length === 0 || loading}
-              className="bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700"
+              className="bg-blue-600 hover:bg-blue-700 text-white border-blue-500/30 hover:border-blue-400/50"
             >
               {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
               {exporting ? "Exporting..." : "Export CSV"}
@@ -608,39 +647,39 @@ export function AttendanceReports() {
 
       {summary && (
         <div className="grid gap-4 md:grid-cols-6">
-          <Card>
+          <Card className="bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 text-white border-purple-500/30">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Locations</CardTitle>
-              <MapPin className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium text-white">Locations</CardTitle>
+              <MapPin className="h-4 w-4 text-purple-100" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-primary">{locations.length}</div>
-              <p className="text-xs text-muted-foreground">Active locations</p>
+              <div className="text-2xl font-bold text-white">{locations.length}</div>
+              <p className="text-xs text-purple-100">Active locations</p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bg-gradient-to-br from-red-600 via-red-700 to-red-800 text-white border-red-500/30">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Records</CardTitle>
-              <FileText className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium text-white">Total Records</CardTitle>
+              <FileText className="h-4 w-4 text-red-100" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-primary">{summary.totalRecords}</div>
-              <p className="text-xs text-muted-foreground">Attendance entries</p>
+              <div className="text-2xl font-bold text-white">{summary.totalRecords}</div>
+              <p className="text-xs text-red-100">Attendance entries</p>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-orange-50 to-yellow-50 border-orange-200">
+          <Card className="bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700 text-white border-orange-400/30">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-orange-800">Quick Select</CardTitle>
-              <CalendarIcon className="h-4 w-4 text-orange-600" />
+              <CardTitle className="text-sm font-medium text-white">Quick Select</CardTitle>
+              <CalendarIcon className="h-4 w-4 text-orange-100" />
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="w-full justify-start text-xs h-6 text-orange-700 hover:bg-orange-100"
+                  className="w-full justify-start text-xs h-6 text-white hover:bg-white/20"
                   onClick={() => setQuickDate("today")}
                 >
                   Today
@@ -648,7 +687,7 @@ export function AttendanceReports() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="w-full justify-start text-xs h-6 text-orange-700 hover:bg-orange-100"
+                  className="w-full justify-start text-xs h-6 text-white hover:bg-white/20"
                   onClick={() => setQuickDate("week")}
                 >
                   This Week
@@ -656,7 +695,7 @@ export function AttendanceReports() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="w-full justify-start text-xs h-6 text-orange-700 hover:bg-orange-100"
+                  className="w-full justify-start text-xs h-6 text-white hover:bg-white/20"
                   onClick={() => setQuickDate("month")}
                 >
                   This Month
@@ -665,47 +704,47 @@ export function AttendanceReports() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bg-gradient-to-br from-green-600 via-green-700 to-green-800 text-white border-green-500/30">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Present</CardTitle>
-              <CheckCircle className="h-4 w-4 text-green-600" />
+              <CardTitle className="text-sm font-medium text-white">Present</CardTitle>
+              <CheckCircle className="h-4 w-4 text-green-100" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">{presentCount}</div>
-              <p className="text-xs text-muted-foreground">On time arrivals</p>
+              <div className="text-2xl font-bold text-white">{presentCount}</div>
+              <p className="text-xs text-green-100">On time arrivals</p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bg-gradient-to-br from-orange-600 via-orange-700 to-orange-800 text-white border-orange-500/30">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Late</CardTitle>
-              <AlertTriangle className="h-4 w-4 text-orange-500" />
+              <CardTitle className="text-sm font-medium text-white">Late</CardTitle>
+              <AlertTriangle className="h-4 w-4 text-orange-100" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-orange-500">{summary.statusCounts.late || 0}</div>
-              <p className="text-xs text-muted-foreground">Late arrivals</p>
+              <div className="text-2xl font-bold text-white">{summary.statusCounts.late || 0}</div>
+              <p className="text-xs text-orange-100">Late arrivals</p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 text-white border-blue-500/30">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Hours</CardTitle>
-              <Clock className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium text-white">Total Hours</CardTitle>
+              <Clock className="h-4 w-4 text-blue-100" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-primary">{Math.round(summary.totalWorkHours)}</div>
-              <p className="text-xs text-muted-foreground">Work hours logged</p>
+              <div className="text-2xl font-bold text-white">{Math.round(summary.totalWorkHours)}</div>
+              <p className="text-xs text-blue-100">Work hours logged</p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bg-gradient-to-br from-indigo-600 via-indigo-700 to-indigo-800 text-white border-indigo-500/30">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Departments</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium text-white">Departments</CardTitle>
+              <Users className="h-4 w-4 text-indigo-100" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-primary">{Object.keys(summary.departmentStats).length}</div>
-              <p className="text-xs text-muted-foreground">Active departments</p>
+              <div className="text-2xl font-bold text-white">{Object.keys(summary.departmentStats).length}</div>
+              <p className="text-xs text-indigo-100">Active departments</p>
             </CardContent>
           </Card>
         </div>

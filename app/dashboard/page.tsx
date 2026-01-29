@@ -43,25 +43,25 @@ export default async function DashboardPage() {
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center min-h-[60vh]">
-          <Card className="w-full max-w-lg shadow-lg border-0 bg-gradient-to-br from-card to-card/50">
+          <Card className="w-full max-w-lg shadow-lg border-0 bg-gradient-to-br from-orange-600 via-orange-700 to-orange-800 text-white">
             <CardHeader className="text-center pb-6">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <UserCheck className="w-8 h-8 text-primary" />
+              <div className="w-16 h-16 bg-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <UserCheck className="w-8 h-8 text-orange-100" />
               </div>
-              <CardTitle className="text-2xl font-heading font-bold text-primary">Profile Setup Required</CardTitle>
-              <CardDescription className="text-base">
+              <CardTitle className="text-2xl font-heading font-bold text-white">Profile Setup Required</CardTitle>
+              <CardDescription className="text-white/80">
                 Your account needs to be set up by an administrator.
               </CardDescription>
             </CardHeader>
             <CardContent className="text-center space-y-6">
-              <div className="space-y-3 p-4 bg-muted/30 rounded-lg">
-                <p className="text-sm font-medium text-muted-foreground">Account Details</p>
-                <p className="text-sm font-mono bg-background/50 px-3 py-2 rounded border">User ID: {user.id}</p>
-                <p className="text-sm font-mono bg-background/50 px-3 py-2 rounded border">
+              <div className="space-y-3 p-4 bg-white/10 rounded-lg">
+                <p className="text-sm font-medium text-white/90">Account Details</p>
+                <p className="text-sm font-mono bg-white/10 px-3 py-2 rounded border border-white/20 text-white">User ID: {user.id}</p>
+                <p className="text-sm font-mono bg-white/10 px-3 py-2 rounded border border-white/20 text-white">
                   Email: {user.email?.split("@")[0]}
                 </p>
               </div>
-              <p className="text-sm leading-relaxed">
+              <p className="text-sm leading-relaxed text-white/80">
                 Please contact your IT administrator to complete your profile setup and gain access to the attendance
                 system.
               </p>
@@ -122,22 +122,22 @@ export default async function DashboardPage() {
         <GPSStatusBanner />
 
         <div className="space-y-2">
-          <h1 className="text-4xl font-heading font-bold text-foreground tracking-tight">Dashboard</h1>
-          <p className="text-lg text-muted-foreground font-medium">
+          <h1 className="text-4xl font-heading font-bold text-white tracking-tight">Dashboard</h1>
+          <p className="text-lg text-purple-100 font-medium">
             Welcome back,{" "}
-            <span className="text-primary font-semibold">{profile?.first_name || user.email?.split("@")[0]}</span>{" "}
+            <span className="text-orange-300 font-semibold">{profile?.first_name || user.email?.split("@")[0]}</span>{" "}
             {profile?.last_name || ""}
           </p>
         </div>
 
         {profile?.role === "admin" && pendingApprovals > 0 && (
-          <Alert className="border-primary/20 bg-primary/5 shadow-sm">
-            <AlertCircle className="h-5 w-5 text-primary" />
+          <Alert className="border-orange-400/30 bg-orange-500/10 shadow-sm">
+            <AlertCircle className="h-5 w-5 text-orange-300" />
             <AlertDescription className="flex items-center justify-between">
-              <span className="text-primary font-semibold text-base">
+              <span className="text-orange-100 font-semibold text-base">
                 {pendingApprovals} user{pendingApprovals > 1 ? "s" : ""} awaiting approval
               </span>
-              <Button asChild size="sm" className="ml-4 shadow-sm hover:shadow-md transition-shadow">
+              <Button asChild size="sm" className="ml-4 shadow-sm hover:shadow-md transition-shadow bg-orange-600 hover:bg-orange-700 text-white border-orange-500/30">
                 <Link href="/dashboard/user-approvals">
                   <UserCheck className="h-4 w-4 mr-2" />
                   Review Now
@@ -184,19 +184,19 @@ export default async function DashboardPage() {
 
           {/* Recent Activity */}
           <div className="lg:col-span-3">
-            <Card className="shadow-sm border-0 bg-gradient-to-br from-card to-card/50">
+            <Card className="shadow-lg hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-green-600 via-green-700 to-green-800 text-white backdrop-blur-sm">
               <CardHeader className="pb-4">
                 <CardTitle className="text-xl font-heading font-semibold flex items-center gap-2">
-                  <Activity className="h-5 w-5 text-primary" />
+                  <Activity className="h-5 w-5 text-green-100" />
                   Recent Activity
                 </CardTitle>
-                <CardDescription className="text-base">Your latest attendance records</CardDescription>
+                <CardDescription className="text-base text-white/80">Your latest attendance records</CardDescription>
               </CardHeader>
               <CardContent>
                 {todayAttendance ? (
                   <div className="space-y-4">
-                    <div className="flex items-center gap-4 p-6 bg-gradient-to-r from-primary/5 to-primary/10 rounded-xl border border-primary/10">
-                      <div className="w-3 h-3 bg-primary rounded-full animate-pulse"></div>
+                    <div className="flex items-center gap-4 p-6 bg-white/10 rounded-xl border border-white/20">
+                      <div className="w-3 h-3 bg-green-300 rounded-full animate-pulse"></div>
                       <div className="flex-1">
                         <p className="font-semibold text-foreground">Checked in today</p>
                         <p className="text-sm text-muted-foreground font-medium">
