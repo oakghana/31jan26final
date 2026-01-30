@@ -145,7 +145,8 @@ export default async function DashboardPage() {
           </Alert>
         )}
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <StatsCard
             title="Today's Status"
             value={todayAttendance ? "Checked In" : "Not Checked In"}
@@ -172,6 +173,22 @@ export default async function DashboardPage() {
             description={profile?.departments?.name || "No department assigned"}
             icon={Users}
           />
+
+          {/* Leave Notification Card */}
+          <Card className="shadow-lg border-0 bg-gradient-to-br from-blue-700 via-blue-800 to-blue-900 text-white hover:shadow-xl transition-all duration-300">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-lg font-heading font-semibold flex items-center gap-2">
+                <UserCheck className="h-5 w-5 text-blue-200" />
+                Leave Notification
+              </CardTitle>
+              <CardDescription className="text-base text-white/80">Notify the system when you will be on leave</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold">
+                <Link href="/dashboard/leave-notification">Indicate Leave</Link>
+              </Button>
+            </CardContent>
+          </Card>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-5">
