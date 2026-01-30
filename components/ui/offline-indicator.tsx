@@ -50,8 +50,9 @@ export function OfflineIndicator() {
         try {
           // Trigger background sync
           const registration = await navigator.serviceWorker.ready
-          if ("sync" in registration) {
-            await registration.sync.register("attendance")
+          // registration.sync may be undefined in some browsers/types; guard and cast for safety
+          if ((registration as any).sync && "register" in (registration as any).sync) {
+            await (registration as any).sync.register("attendance")
             console.log("[Offline] Background sync registered")
           }
         } catch (error) {

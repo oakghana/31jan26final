@@ -105,7 +105,7 @@ export function useRealTimeLocations() {
               schema: "public",
               table: "geofence_locations",
             },
-            (payload) => {
+              (payload: any) => {
               console.log(
                 "[v0] Real-time locations - Change detected:",
                 payload.eventType,
@@ -135,7 +135,7 @@ export function useRealTimeLocations() {
               schema: "public",
               table: "app_settings",
             },
-            (payload) => {
+              (payload: any) => {
               console.log("[v0] Real-time locations - Settings change detected:", payload.eventType)
 
               if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
@@ -151,7 +151,7 @@ export function useRealTimeLocations() {
               }
             },
           )
-          .subscribe((status) => {
+            .subscribe((status: any) => {
             console.log("[v0] Real-time locations - Subscription status:", status)
             setIsConnected(status === "SUBSCRIBED")
 

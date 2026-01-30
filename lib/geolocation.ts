@@ -13,6 +13,7 @@ const CACHE_DURATION = 30000 // 30 seconds cache
 export interface GeofenceLocation {
   id: string
   name: string
+  address: string
   latitude: number
   longitude: number
   radius_meters: number
@@ -171,13 +172,34 @@ export async function getBrowserTolerance(geoSettings?: GeoSettings): Promise<nu
   }
 }
 
-function detectDevice(): { isMobile: boolean; isTablet: boolean; isDesktop: boolean } {
+function detectDevice(): {
+  isMobile: boolean
+  isTablet: boolean
+  isDesktop: boolean
+  isLaptop: boolean
+  device_type: "mobile" | "tablet" | "laptop" | "desktop"
+  device_name: string
+  browser_info: string
+} {
   const ua = navigator.userAgent.toLowerCase()
+  const platform = navigator.platform || "unknown"
   const isMobile = /android|webos|iphone|ipod|blackberry|iemobile|opera mini/i.test(ua)
   const isTablet = /ipad|android(?!.*mobile)|tablet/i.test(ua)
   const isDesktop = !isMobile && !isTablet
+  const isLaptop = isDesktop && /mac|win|linux/.test(platform.toLowerCase())
 
-  return { isMobile, isTablet, isDesktop }
+  const device_type: "mobile" | "tablet" | "laptop" | "desktop" = isMobile
+    ? "mobile"
+    : isTablet
+    ? "tablet"
+    : isLaptop
+    ? "laptop"
+    : "desktop"
+
+  const device_name = platform
+  const browser_info = navigator.userAgent
+
+  return { isMobile, isTablet, isDesktop, isLaptop, device_type, device_name, browser_info }
 }
 
 /**
@@ -537,6 +559,8 @@ export function validateAttendanceLocation(
       deviceProximityBase = 2000 // Desktop PC
     }
   }
+  // Ensure we have a numeric proximity base for downstream checks
+  deviceProximityBase = Number(deviceProximityBase || 2000)
   const displayDistance = 100 // What we show to users in UI messages (standard requirement)
 
   console.log("[v0] Check-in validation - Device Detection:", {
@@ -566,7 +590,7 @@ export function validateAttendanceLocation(
         calculateDistance(userLocation.latitude, userLocation.longitude, location.latitude, location.longitude),
       )
       // Use device-specific radius (location radius is ignored)
-      const withinRange = distance <= deviceProximityBase
+      const withinRange = distance <= Number(deviceProximityBase)
       return {
         location,
         distance,

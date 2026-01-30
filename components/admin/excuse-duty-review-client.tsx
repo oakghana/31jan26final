@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo, useCallback } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -70,6 +70,9 @@ interface ExcuseDutyReviewClientProps {
 export function ExcuseDutyReviewClient({ userRole, userDepartment }: ExcuseDutyReviewClientProps) {
   const [excuseDocuments, setExcuseDocuments] = useState<ExcuseDocument[]>([])
   const [departments, setDepartments] = useState<Department[]>([])
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(25)
+  const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedDoc, setSelectedDoc] = useState<ExcuseDocument | null>(null)
@@ -81,11 +84,20 @@ export function ExcuseDutyReviewClient({ userRole, userDepartment }: ExcuseDutyR
   const [departmentFilter, setDepartmentFilter] = useState("all")
 
   useEffect(() => {
-    fetchExcuseDocuments()
+    const controller = new AbortController()
+    const id = setTimeout(() => {
+      fetchExcuseDocuments(controller.signal)
+    }, 250)
+
     if (userRole === "admin") {
       fetchDepartments()
     }
-  }, [statusFilter, departmentFilter])
+
+    return () => {
+      clearTimeout(id)
+      controller.abort()
+    }
+  }, [statusFilter, departmentFilter, page, pageSize])
 
   const fetchDepartments = async () => {
     try {
@@ -99,9 +111,10 @@ export function ExcuseDutyReviewClient({ userRole, userDepartment }: ExcuseDutyR
     }
   }
 
-  const fetchExcuseDocuments = async () => {
+  const fetchExcuseDocuments = async (signal?: AbortSignal) => {
     try {
       setLoading(true)
+      setError(null)
       const params = new URLSearchParams()
       if (statusFilter !== "all") {
         params.append("status", statusFilter)
@@ -109,17 +122,26 @@ export function ExcuseDutyReviewClient({ userRole, userDepartment }: ExcuseDutyR
       if (departmentFilter !== "all" && userRole === "admin") {
         params.append("department", departmentFilter)
       }
+      params.append("limit", String(pageSize))
+      params.append("page", String(page))
 
-      const response = await fetch(`/api/admin/excuse-duty?${params.toString()}`)
+      const response = await fetch(`/api/admin/excuse-duty?${params.toString()}`, { signal })
 
       if (!response.ok) {
+        if (signal && (signal as any).aborted) return
         throw new Error("Failed to fetch excuse documents")
       }
 
       const data = await response.json()
       setExcuseDocuments(data.excuseDocuments || [])
-    } catch (error) {
-      console.error("Failed to fetch excuse documents:", error)
+      if (data?.pagination?.total) {
+        setTotal(Number(data.pagination.total) || 0)
+      } else {
+        setTotal((data.excuseDocuments || []).length)
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return
+      console.error("Failed to fetch excuse documents:", err)
       setError("Failed to load excuse documents")
     } finally {
       setLoading(false)
@@ -162,12 +184,12 @@ export function ExcuseDutyReviewClient({ userRole, userDepartment }: ExcuseDutyR
     }
   }
 
-  const openReviewDialog = (doc: ExcuseDocument) => {
+  const openReviewDialog = useCallback((doc: ExcuseDocument) => {
     setSelectedDoc(doc)
     setReviewStatus("approved")
     setReviewNotes("")
     setReviewDialogOpen(true)
-  }
+  }, [])
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -211,19 +233,21 @@ export function ExcuseDutyReviewClient({ userRole, userDepartment }: ExcuseDutyR
     )
   }
 
-  const viewDocument = (fileUrl: string, fileName: string) => {
-    if (fileUrl.startsWith("data:")) {
-      // For data URLs, open directly
-      window.open(fileUrl, "_blank", "width=800,height=600,scrollbars=yes,resizable=yes")
-    } else {
-      // For regular URLs, open directly
-      window.open(fileUrl, "_blank", "width=800,height=600,scrollbars=yes,resizable=yes")
-    }
-  }
+  const viewDocument = useCallback((fileUrl: string, fileName: string) => {
+    window.open(fileUrl, "_blank", "width=800,height=600,scrollbars=yes,resizable=yes")
+  }, [])
 
-  const pendingCount = excuseDocuments.filter((doc) => doc.status === "pending").length
-  const approvedCount = excuseDocuments.filter((doc) => doc.status === "approved").length
-  const rejectedCount = excuseDocuments.filter((doc) => doc.status === "rejected").length
+  const { pendingCount, approvedCount, rejectedCount } = useMemo(() => {
+    let pending = 0
+    let approved = 0
+    let rejected = 0
+    for (const d of excuseDocuments) {
+      if (d.status === "pending") pending++
+      else if (d.status === "approved") approved++
+      else if (d.status === "rejected") rejected++
+    }
+    return { pendingCount: pending, approvedCount: approved, rejectedCount: rejected }
+  }, [excuseDocuments])
 
   if (loading) {
     return (
@@ -416,6 +440,23 @@ export function ExcuseDutyReviewClient({ userRole, userDepartment }: ExcuseDutyR
                   ))}
                 </TableBody>
               </Table>
+              <div className="flex items-center justify-between p-3">
+                <div className="text-sm text-muted-foreground">
+                  Showing page {page} • {total} total
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setPage(Math.max(1, page - 1))} disabled={page === 1}>
+                    Previous
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => setPage(page + 1)}
+                    disabled={page * pageSize >= total}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
             </div>
           )}
         </CardContent>

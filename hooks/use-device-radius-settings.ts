@@ -96,7 +96,7 @@ export function useDeviceRadiusSettings() {
           schema: "public",
           table: "device_radius_settings",
         },
-        async (payload) => {
+        async (payload: any) => {
           console.log("[v0] Device radius settings changed in real-time:", payload)
           
           // Refetch all settings to ensure consistency

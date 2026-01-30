@@ -111,18 +111,15 @@ class Logger {
   }
 
   apiCall(method: string, url: string, duration: number, status: number, component?: string) {
-    const level = status >= 400 ? "error" : status >= 300 ? "warn" : "info"
-    this[level](
-      `API ${method} ${url} - ${status} (${duration}ms)`,
-      {
-        method,
-        url,
-        duration,
-        status,
-      },
-      component,
-      "api-call",
-    )
+    const message = `API ${method} ${url} - ${status} (${duration}ms)`
+    const context = { method, url, duration, status }
+    if (status >= 400) {
+      this.error(message, undefined, context, component, "api-call")
+    } else if (status >= 300) {
+      this.warn(message, context, component, "api-call")
+    } else {
+      this.info(message, context, component, "api-call")
+    }
   }
 
   performance(operation: string, duration: number, component?: string, context?: Record<string, any>) {

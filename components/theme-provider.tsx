@@ -73,13 +73,13 @@ function AutoThemeManager() {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // next-themes' types can be strict about `children` in some setups; ignore here
-  // @ts-ignore TypeScript JSX props mismatch
+  // next-themes' types can be strict about `children` in some setups; cast to any
+  const NextThemesProviderAny = NextThemesProvider as unknown as any
   return (
-    <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
+    <NextThemesProviderAny attribute="class" defaultTheme="system" enableSystem>
       <AutoThemeManager />
       {children}
-    </NextThemesProvider>
+    </NextThemesProviderAny>
   )
 }
 

@@ -1239,6 +1239,10 @@ export function AttendanceRecorder({
     setIsLoading(true)
 
     try {
+      if (!pendingCheckoutData) {
+        setFlashMessage({ message: "No pending checkout data available.", type: "error" })
+        return
+      }
       const { location, nearestLocation } = pendingCheckoutData
 
       // Use optimized checkout function with reason
@@ -1308,10 +1312,11 @@ export function AttendanceRecorder({
 
   const isFromPreviousDay = checkInDate && checkInDate !== currentDate
 
-  const isCheckedIn = localTodayAttendance?.check_in_time && !localTodayAttendance?.check_out_time && !isFromPreviousDay
-  const isCheckedOut = localTodayAttendance?.check_out_time
-  const isCompletedForDay =
-    localTodayAttendance?.check_in_time && localTodayAttendance?.check_out_time && !isFromPreviousDay
+  const isCheckedIn = Boolean(localTodayAttendance?.check_in_time && !localTodayAttendance?.check_out_time && !isFromPreviousDay)
+  const isCheckedOut = Boolean(localTodayAttendance?.check_out_time)
+  const isCompletedForDay = Boolean(
+    localTodayAttendance?.check_in_time && localTodayAttendance?.check_out_time && !isFromPreviousDay,
+  )
 
   const defaultMode = canCheckInButton ? "checkin" : canCheckOutButton ? "checkout" : null
 
@@ -1358,35 +1363,35 @@ export function AttendanceRecorder({
             <div className="bg-white/50 dark:bg-gray-900/50 rounded-lg p-3">
               <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">Check-In Time</p>
               <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                {new Date(localTodayAttendance.check_in_time).toLocaleTimeString("en-US", {
+                {localTodayAttendance?.check_in_time ? new Date(localTodayAttendance.check_in_time).toLocaleTimeString("en-US", {
                   hour: "2-digit",
                   minute: "2-digit",
                   hour12: true,
-                })}
+                }) : "—"}
               </p>
               <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">
-                📍 {localTodayAttendance.check_in_location_name}
+                📍 {localTodayAttendance?.check_in_location_name || "—"}
               </p>
             </div>
 
             <div className="bg-white/50 dark:bg-gray-900/50 rounded-lg p-3">
               <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">Check-Out Time</p>
               <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                {new Date(localTodayAttendance.check_out_time).toLocaleTimeString("en-US", {
+                {localTodayAttendance?.check_out_time ? new Date(localTodayAttendance.check_out_time).toLocaleTimeString("en-US", {
                   hour: "2-digit",
                   minute: "2-digit",
                   hour12: true,
-                })}
+                }) : "—"}
               </p>
               <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">
-                📍 {localTodayAttendance.check_out_location_name}
+                📍 {localTodayAttendance?.check_out_location_name || "—"}
               </p>
             </div>
 
             <div className="bg-white/50 dark:bg-gray-900/50 rounded-lg p-3">
               <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">Work Hours</p>
               <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-                {localTodayAttendance.work_hours?.toFixed(2) || "0.00"} hours
+                {localTodayAttendance?.work_hours?.toFixed(2) || "0.00"} hours
               </p>
             </div>
 

@@ -79,7 +79,12 @@ export function LocationPreviewCard({ assignedLocation, locations = [] }: Locati
     const distancesArray = locations
       .map((loc) => ({
         location: loc,
-        distance: calculateDistance(userLocation.latitude, userLocation.longitude, loc.latitude, loc.longitude),
+        distance: calculateDistance(
+          userLocation.latitude,
+          userLocation.longitude,
+          Number(loc.latitude),
+          Number(loc.longitude),
+        ),
         isInRange: false,
       }))
       .sort((a, b) => a.distance - b.distance)

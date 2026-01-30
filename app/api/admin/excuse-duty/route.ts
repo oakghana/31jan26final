@@ -37,19 +37,31 @@ export async function GET(request: NextRequest) {
 
     console.log("[v0] HOD Excuse duty API - User authorized:", profile.role)
 
-    // Build base query without relationships
-    let query = supabase.from("excuse_documents").select("*")
-
-    // Get URL parameters for filtering
+    // Get URL parameters for filtering and pagination
     const url = new URL(request.url)
     const status = url.searchParams.get("status")
     const department = url.searchParams.get("department")
+    const limitParam = Number(url.searchParams.get("limit") || "50")
+    const pageParam = Number(url.searchParams.get("page") || "1")
+    const limit = Math.max(1, Math.min(500, limitParam))
+    const page = Math.max(1, pageParam)
+    const offset = (page - 1) * limit
 
+    // Build base query with count for pagination — select only needed columns (projection)
+    let baseQuery = supabase
+      .from("excuse_documents")
+      .select(
+        `id, document_name, document_type, file_url, excuse_reason, excuse_date, status, reviewed_by, reviewed_at, created_at, user_id, attendance_record_id`,
+        { count: "exact" },
+      )
     if (status && status !== "all") {
-      query = query.eq("status", status)
+      baseQuery = baseQuery.eq("status", status)
     }
 
-    const { data: excuseDocs, error } = await query.order("created_at", { ascending: false })
+    const { data: excuseDocs, error, count } = await baseQuery.order("created_at", { ascending: false }).range(
+      offset,
+      offset + limit - 1,
+    )
 
     if (error) {
       console.error("[v0] HOD Excuse duty API - Query error:", error.message)
@@ -118,6 +130,11 @@ export async function GET(request: NextRequest) {
       excuseDocuments: filteredDocs,
       userRole: profile.role,
       userDepartment: profile.department_id,
+      pagination: {
+        page,
+        limit,
+        total: typeof count === "number" ? count : filteredDocs.length,
+      },
     })
   } catch (error) {
     console.error("[v0] HOD Excuse duty API - Error:", error)

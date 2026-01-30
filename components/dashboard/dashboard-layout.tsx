@@ -33,7 +33,7 @@ export const DashboardLayout: any = async ({ children }: DashboardLayoutProps) =
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-black">
-      <Sidebar user={data.user} profile={profile} />
+      <Sidebar user={{ ...data.user, email: data.user.email || "" }} profile={profile} />
       <div className="lg:pl-64">
         <main className="p-4 sm:p-6 lg:p-8 xl:p-12 max-w-7xl mx-auto">
           <div className="relative">

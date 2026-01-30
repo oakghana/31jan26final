@@ -71,7 +71,7 @@ export function useRealTimeAnalytics() {
           fetchCurrentMetrics()
         },
       )
-      .subscribe((status) => {
+      .subscribe((status: any) => {
         setIsConnected(status === "SUBSCRIBED")
       })
 

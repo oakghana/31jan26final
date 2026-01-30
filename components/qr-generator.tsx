@@ -69,7 +69,7 @@ export function QRGenerator() {
 
       if (error) throw error
 
-      const eventsWithLocation = data.map((event) => ({
+      const eventsWithLocation = (data || []).map((event: any) => ({
         ...event,
         location_name: event.geofence_locations?.name,
       }))
