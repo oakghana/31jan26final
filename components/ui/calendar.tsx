@@ -1,12 +1,27 @@
 import React from "react";
 
 export function Calendar({ selected, onSelect, initialFocus, mode, ...props }) {
-  // Minimal placeholder: just a date input
+  // Handle different date formats
+  const getDateValue = () => {
+    if (!selected) return "";
+    if (typeof selected === "string") return selected;
+    if (selected instanceof Date) return selected.toISOString().split("T")[0];
+    return "";
+  };
+
+  const handleChange = (e) => {
+    if (onSelect) {
+      const date = new Date(e.target.value);
+      onSelect(date);
+    }
+  };
+
   return (
     <input
       type="date"
-      value={selected ? (typeof selected === "string" ? selected : selected.toISOString().split("T")[0]) : ""}
-      onChange={e => onSelect && onSelect(new Date(e.target.value))}
+      value={getDateValue()}
+      onChange={handleChange}
+      autoFocus={initialFocus}
       {...props}
     />
   );
