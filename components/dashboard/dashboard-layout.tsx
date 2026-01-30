@@ -32,9 +32,13 @@ export const DashboardLayout: any = async ({ children }: DashboardLayoutProps) =
     .single()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-black">
+    <div className="min-h-screen bg-gradient-to-br from-green-950 via-green-900 to-black">
       <Sidebar user={{ ...data.user, email: data.user.email || "" }} profile={profile} />
       <div className="lg:pl-64">
+        <div className="sticky top-0 z-30 bg-green-950/95 border-b border-green-900/60">
+          {/* Theme toggle in header */}
+          {require("./dashboard-header").DashboardHeader()}
+        </div>
         <main className="p-4 sm:p-6 lg:p-8 xl:p-12 max-w-7xl mx-auto">
           <div className="relative">
             {children}
