@@ -488,7 +488,21 @@ export function Sidebar({ user, profile }: SidebarProps) {
                 />
                 <span className="flex-1 text-left">{isClearingCache ? "Clearing..." : "Clear Cache"}</span>
               </button>
-              {/* Sign Out moved to profile dropdown for a cleaner UX */}
+              {/* Change Password and Sign Out for all staff */}
+              <Link
+                href="/auth/force-password-change"
+                className="group flex items-center gap-3 px-4 py-4 rounded-xl text-sm font-medium transition-all duration-300 relative overflow-hidden touch-manipulation min-h-[48px] w-full text-sidebar-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/50 hover:text-foreground hover:shadow-md hover:scale-[1.01]"
+              >
+                <Lock className="h-5 w-5 flex-shrink-0 transition-transform duration-300 group-hover:scale-105" />
+                <span className="flex-1 text-left">Change Password</span>
+              </Link>
+              <button
+                onClick={handleSignOut}
+                className="group flex items-center gap-3 px-4 py-4 rounded-xl text-sm font-medium transition-all duration-300 relative overflow-hidden touch-manipulation min-h-[48px] w-full text-sidebar-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/50 hover:text-foreground hover:shadow-md hover:scale-[1.01]"
+              >
+                <LogOut className="h-5 w-5 flex-shrink-0 transition-transform duration-300 group-hover:scale-105" />
+                <span className="flex-1 text-left">Sign Out</span>
+              </button>
             </div>
           </nav>
 

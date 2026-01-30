@@ -127,39 +127,9 @@ export async function GET(request: NextRequest) {
         const user = userMap.get(record.user_id)
         return user?.department_id === profile.department_id
       })
-    } else if (profile.role === "regional_manager") {
-      // Regional managers can see all staff in their assigned locations
-      const { data: regionalManagerLocations } = await supabase
-        .from("regional_manager_locations")
-        .select("location_id")
-        .eq("regional_manager_id", user.id)
-        .eq("is_active", true)
-
-      if (regionalManagerLocations && regionalManagerLocations.length > 0) {
-        const locationIds = regionalManagerLocations.map(assignment => assignment.location_id)
-
-        // If a specific location is requested, check if the regional manager is assigned to it
-        if (locationId) {
-          if (locationIds.includes(locationId)) {
-            filteredRecords = attendanceRecords.filter((record) => {
-              const user = userMap.get(record.user_id)
-              return user?.assigned_location_id === locationId
-            })
-          } else {
-            // Regional manager not assigned to this location
-            filteredRecords = []
-          }
-        } else {
-          // Show all records from all assigned locations
-          filteredRecords = attendanceRecords.filter((record) => {
-            const user = userMap.get(record.user_id)
-            return user?.assigned_location_id && locationIds.includes(user.assigned_location_id)
-          })
-        }
-      } else {
-        // If no assigned locations, show no records
-        filteredRecords = []
-      }
+    } else if (profile.role === "regional_manager" || profile.role === "admin") {
+      // Regional managers now have the same access as admin: see all records
+      filteredRecords = attendanceRecords
     } else if (profile.role === "staff") {
       // Staff can only see their own records (already filtered in query above)
       filteredRecords = attendanceRecords
