@@ -52,6 +52,10 @@ interface GeofenceLocation {
   latitude: number
   longitude: number
   radius_meters: number
+  // optional scheduling fields used in checkout logic
+  check_in_start_time?: string | null
+  check_out_end_time?: string | null
+  require_early_checkout_reason?: boolean
 }
 
 interface UserProfile {
@@ -77,21 +81,27 @@ interface AssignedLocationInfo {
 }
 
 interface AttendanceRecorderProps {
-  todayAttendance?: {
-    id: string
-    check_in_time: string
-    check_out_time?: string
-    work_hours?: number
-    check_in_location_name?: string
-    check_out_location_name?: string
-    is_remote_location?: boolean
-    different_checkout_location?: boolean
-  } | null
+  todayAttendance?: TodayAttendance | null
   geoSettings?: GeoSettings
   locations: GeofenceLocation[]
   canCheckIn?: boolean
   canCheckOut?: boolean
   className?: string // Added className prop
+}
+
+interface TodayAttendance {
+  id?: string
+  check_in_time?: string | null
+  check_out_time?: string | null
+  work_hours?: number | null
+  check_in_location_id?: string | null
+  check_out_location_id?: string | null
+  check_in_location_name?: string | null
+  check_out_location_name?: string | null
+  is_remote_location?: boolean
+  different_checkout_location?: boolean
+  device_sharing_warning?: string | null
+  [key: string]: any
 }
 
 // Placeholder for WindowsCapabilities, assuming it's defined elsewhere or inferred

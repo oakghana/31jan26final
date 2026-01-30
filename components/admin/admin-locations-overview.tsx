@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { MapPin, Navigation, Clock, RefreshCw, CheckCircle, XCircle } from "lucide-react"
-import { getCurrentLocation, calculateDistance } from "@/lib/geolocation"
+import { getCurrentLocation, calculateDistance, reverseGeocode } from "@/lib/geolocation"
 import { getDeviceInfo } from "@/lib/device-info"
 import { useDeviceRadiusSettings } from "@/hooks/use-device-radius-settings"
 import type { GeofenceLocation } from "@/types/geofence"
@@ -78,7 +78,9 @@ export function AdminLocationsOverview({ locations }: AdminLocationsOverviewProp
 
     const locationsWithDist: LocationWithDistance[] = locations
       .map((loc) => {
-        const distance = calculateDistance(userLocation.latitude, userLocation.longitude, loc.latitude, loc.longitude)
+        const lat = Number(loc.latitude) || 0
+        const lng = Number(loc.longitude) || 0
+        const distance = calculateDistance(userLocation.latitude, userLocation.longitude, lat, lng)
         const isInRange = distance <= proximityRadius
         const formattedDistance = distance < 1000 ? `${Math.round(distance)}m` : `${(distance / 1000).toFixed(2)}km`
 
@@ -87,7 +89,7 @@ export function AdminLocationsOverview({ locations }: AdminLocationsOverviewProp
           distance,
           isInRange,
           formattedDistance,
-        }
+        } as LocationWithDistance
       })
       .sort((a, b) => a.distance - b.distance)
 

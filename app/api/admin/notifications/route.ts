@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server"
-import { emailService } from "@/lib/email-service"
+import { emailService, EmailService } from "@/lib/email-service"
 import { type NextRequest, NextResponse } from "next/server"
 
 export async function POST(request: NextRequest) {
@@ -63,18 +63,15 @@ async function sendAttendanceReminders(recipients: any[], data: any) {
 
   for (const recipient of recipients) {
     try {
-      const result = await emailService.sendEmail(
-        recipient.email,
-        emailService.constructor.templates.attendanceReminder,
-        {
-          firstName: recipient.first_name,
-          scheduledTime: data.scheduledTime || "9:00 AM",
-          location: data.location || "Your assigned location",
-        },
-      )
+      const result = await emailService.sendEmail(recipient.email, EmailService.templates.attendanceReminder, {
+        firstName: recipient.first_name,
+        scheduledTime: data.scheduledTime || "9:00 AM",
+        location: data.location || "Your assigned location",
+      })
       results.push({ email: recipient.email, ...result })
     } catch (error) {
-      results.push({ email: recipient.email, success: false, error: error.message })
+      const e = error as any
+      results.push({ email: recipient.email, success: false, error: e?.message || String(e) })
     }
   }
 
@@ -85,19 +82,20 @@ async function sendWeeklyReports(recipients: any[], data: any) {
   const results = []
 
   for (const recipient of recipients) {
-    try {
-      const result = await emailService.sendEmail(recipient.email, emailService.constructor.templates.weeklyReport, {
-        firstName: recipient.first_name,
-        weekOf: data.weekOf,
-        totalHours: data.totalHours || "0",
-        daysPresent: data.daysPresent || "0",
-        daysAbsent: data.daysAbsent || "0",
-        lateCheckins: data.lateCheckins || "0",
-      })
-      results.push({ email: recipient.email, ...result })
-    } catch (error) {
-      results.push({ email: recipient.email, success: false, error: error.message })
-    }
+      try {
+        const result = await emailService.sendEmail(recipient.email, EmailService.templates.weeklyReport, {
+          firstName: recipient.first_name,
+          weekOf: data.weekOf,
+          totalHours: data.totalHours || "0",
+          daysPresent: data.daysPresent || "0",
+          daysAbsent: data.daysAbsent || "0",
+          lateCheckins: data.lateCheckins || "0",
+        })
+        results.push({ email: recipient.email, ...result })
+      } catch (error) {
+        const e = error as any
+        results.push({ email: recipient.email, success: false, error: e?.message || String(e) })
+      }
   }
 
   return results
@@ -107,15 +105,16 @@ async function sendPasswordResetEmails(recipients: any[], data: any) {
   const results = []
 
   for (const recipient of recipients) {
-    try {
-      const result = await emailService.sendEmail(recipient.email, emailService.constructor.templates.passwordReset, {
-        firstName: recipient.first_name,
-        tempPassword: data.tempPassword || "TempPass123!",
-      })
-      results.push({ email: recipient.email, ...result })
-    } catch (error) {
-      results.push({ email: recipient.email, success: false, error: error.message })
-    }
+      try {
+        const result = await emailService.sendEmail(recipient.email, EmailService.templates.passwordReset, {
+          firstName: recipient.first_name,
+          tempPassword: data.tempPassword || "TempPass123!",
+        })
+        results.push({ email: recipient.email, ...result })
+      } catch (error) {
+        const e = error as any
+        results.push({ email: recipient.email, success: false, error: e?.message || String(e) })
+      }
   }
 
   return results

@@ -67,54 +67,67 @@ export async function GET(request: NextRequest) {
 
     console.log("[v0] Personal attendance API - Found records:", records?.length)
 
-    const locationIds = new Set()
+    const locationIds = new Set<string>()
     records?.forEach((record) => {
       if (record.check_in_location_id) locationIds.add(record.check_in_location_id)
       if (record.check_out_location_id) locationIds.add(record.check_out_location_id)
     })
 
-    const locationMap = {}
+    const locationMap: Record<string, { name?: string; address?: string }> = {}
     if (locationIds.size > 0) {
       const { data: locations } = await supabase
         .from("geofence_locations")
         .select("id, name, address")
         .in("id", Array.from(locationIds))
-
-      locations?.forEach((loc) => {
-        locationMap[loc.id] = { name: loc.name, address: loc.address }
+      locations?.forEach((loc: any) => {
+        locationMap[String(loc.id)] = { name: loc.name, address: loc.address }
       })
     }
 
-    const enhancedRecords = records?.map((record) => ({
+    const enhancedRecords = (records as any[] | undefined)?.map((record: any) => ({
       ...record,
       check_in_location: record.check_in_location_name
         ? { name: record.check_in_location_name }
-        : locationMap[record.check_in_location_id] || null,
+        : locationMap[String(record.check_in_location_id)] || null,
       check_out_location: record.check_out_location_name
         ? { name: record.check_out_location_name }
-        : locationMap[record.check_out_location_id] || null,
+        : locationMap[String(record.check_out_location_id)] || null,
     }))
 
-    const summary = {
+    const summary: {
+      totalDays: number
+      presentDays: number
+      absentDays: number
+      lateDays: number
+      totalHours: number
+      averageHours: number
+      statusCounts: Record<string, number>
+      monthlyStats: Record<string, { days: number; hours: number }>
+    } = {
       totalDays: enhancedRecords?.length || 0,
-      presentDays: enhancedRecords?.filter((r) => r.status === "present").length || 0,
-      absentDays: enhancedRecords?.filter((r) => r.status === "absent").length || 0,
-      lateDays: enhancedRecords?.filter((r) => r.status === "late").length || 0,
-      totalHours: enhancedRecords?.reduce((sum, r) => sum + (r.work_hours || 0), 0) || 0,
+      presentDays: enhancedRecords?.filter((r: any) => r.status === "present").length || 0,
+      absentDays: enhancedRecords?.filter((r: any) => r.status === "absent").length || 0,
+      lateDays: enhancedRecords?.filter((r: any) => r.status === "late").length || 0,
+      totalHours: (enhancedRecords || []).reduce((sum: number, r: any) => sum + (r.work_hours || 0), 0) || 0,
       averageHours: 0,
       statusCounts: {},
       monthlyStats: {},
     }
 
     const workingDays = enhancedRecords?.filter((r) => r.work_hours && r.work_hours > 0).length || 0
-    summary.averageHours = workingDays > 0 ? summary.totalHours / workingDays : 0
+    const totalHoursNum = +summary.totalHours || 0
+    const workingDaysNum = +workingDays || 0
+    summary.averageHours = 0
+    if (workingDaysNum > 0) {
+      summary.averageHours = totalHoursNum / workingDaysNum
+    }
 
-    enhancedRecords?.forEach((record) => {
+    (enhancedRecords || []).forEach((record: any) => {
       const status = record.status || "unknown"
       summary.statusCounts[status] = (summary.statusCounts[status] || 0) + 1
     })
 
-    enhancedRecords?.forEach((record) => {
+    ;(enhancedRecords || []).forEach((record: any) => {
       const month = new Date(record.check_in_time).toISOString().slice(0, 7) // YYYY-MM
       if (!summary.monthlyStats[month]) {
         summary.monthlyStats[month] = { days: 0, hours: 0 }

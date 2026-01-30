@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { NextResponse } from "next/server"
+import { unwrapJoined } from "@/lib/db-utils"
 
 export async function GET(request: Request) {
   try {
@@ -110,12 +111,13 @@ export async function GET(request: Request) {
       else if (period === "monthly") expectedDays = Math.floor((today.getDate() / 7) * 5)
       else expectedDays = Math.floor((new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() / 7) * 5)
 
+      const dept = unwrapJoined(staffMember.departments as any)
       return {
         userId: staffMember.id,
         name: `${staffMember.first_name} ${staffMember.last_name}`,
         email: staffMember.email,
         employeeId: staffMember.employee_id,
-        department: staffMember.departments?.name,
+        department: dept?.name || null,
         daysWorked,
         daysAbsent: Math.max(0, expectedDays - daysWorked),
         totalWorkHours: totalWorkHours.toFixed(2),

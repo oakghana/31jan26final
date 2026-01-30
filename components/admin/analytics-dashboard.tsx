@@ -133,8 +133,8 @@ export function AnalyticsDashboard() {
         value: data.activeLocations.toString(),
         change: 0,
         icon: MapPin,
-        color: "text-purple-600",
-        bgColor: "bg-purple-50",
+        color: "text-green-600",
+        bgColor: "bg-green-50",
       },
     ]
   }, [data])

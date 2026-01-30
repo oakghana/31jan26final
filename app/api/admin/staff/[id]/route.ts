@@ -101,7 +101,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 
     console.log("[v0] Processed location ID:", locationId)
 
-    const updateData = {
+    let updateData: any = {
       first_name,
       last_name,
       employee_id,

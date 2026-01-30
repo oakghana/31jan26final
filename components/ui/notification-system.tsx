@@ -17,7 +17,7 @@ export interface Notification {
 
 interface NotificationContextType {
   notifications: Notification[]
-  addNotification: (notification: Omit<Notification, "id">) => void
+  addNotification: (notification: Omit<Notification, "id"> | string, type?: Notification["type"]) => void
   removeNotification: (id: string) => void
   clearAll: () => void
   showFieldError: (field: string, message: string) => void
@@ -42,18 +42,24 @@ export const useNotification = useNotifications
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([])
 
-  const addNotification = useCallback((notification: Omit<Notification, "id">) => {
+  const addNotification = useCallback((notificationOrMessage: Omit<Notification, "id"> | string, type?: Notification["type"]) => {
     const id = Math.random().toString(36).substr(2, 9)
+
+    const notificationPayload: Omit<Notification, "id"> =
+      typeof notificationOrMessage === "string"
+        ? { type: (type as Notification["type"]) || "info", message: notificationOrMessage }
+        : notificationOrMessage
+
     const newNotification: Notification = {
-      ...notification,
+      ...notificationPayload,
       id,
-      duration: notification.duration ?? (notification.type === "error" ? 8000 : 5000),
+      duration: notificationPayload.duration ?? (notificationPayload.type === "error" ? 8000 : 5000),
     }
 
     setNotifications((prev) => [...prev, newNotification])
 
     // Auto-remove notification after duration (unless persistent)
-    if (!notification.persistent && newNotification.duration) {
+    if (!notificationPayload.persistent && newNotification.duration) {
       setTimeout(() => {
         removeNotification(id)
       }, newNotification.duration)

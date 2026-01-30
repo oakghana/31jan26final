@@ -98,7 +98,7 @@ export default async function AttendancePage() {
 
           <TabsContent value="today" className="space-y-6 mt-8">
             <LocationPreviewCard assignedLocation={assignedLocation} locations={locations || []} />
-            <AttendanceRecorder todayAttendance={enhancedAttendance} />
+            <AttendanceRecorder todayAttendance={enhancedAttendance} locations={locations || []} />
           </TabsContent>
 
           <TabsContent value="history" className="space-y-6 mt-8">

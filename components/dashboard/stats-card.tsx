@@ -7,7 +7,7 @@ interface StatsCardProps {
   value: string | number
   description?: string
   icon: LucideIcon
-  variant?: "default" | "success" | "warning" | "error"
+  variant?: "default" | "success" | "warning" | "error" | "destructive"
   trend?: {
     value: number
     isPositive: boolean
@@ -20,6 +20,7 @@ export function StatsCard({ title, value, description, icon: Icon, variant = "de
     success: "bg-gradient-to-br from-green-800 via-green-900 to-black text-orange-200 border-green-600/50 hover:border-green-500/70",
     warning: "bg-gradient-to-br from-green-800 via-green-900 to-black text-orange-200 border-green-600/50 hover:border-green-500/70",
     error: "bg-gradient-to-br from-green-800 via-green-900 to-black text-orange-200 border-green-600/50 hover:border-green-500/70",
+    destructive: "bg-gradient-to-br from-green-800 via-green-900 to-black text-orange-200 border-green-600/50 hover:border-green-500/70",
   }
 
   const iconStyles = {
@@ -27,6 +28,7 @@ export function StatsCard({ title, value, description, icon: Icon, variant = "de
     success: "text-orange-300",
     warning: "text-orange-300",
     error: "text-orange-300",
+    destructive: "text-orange-300",
   }
 
   const iconBgStyles = {
@@ -34,6 +36,7 @@ export function StatsCard({ title, value, description, icon: Icon, variant = "de
     success: "bg-orange-500/20",
     warning: "bg-orange-500/20",
     error: "bg-orange-500/20",
+    destructive: "bg-orange-500/20",
   }
 
   return (

@@ -49,14 +49,14 @@ export function PWAServiceWorker() {
               .then((registration) => {
                 // Register multiple sync events with correct tags that match the service worker
                 const syncPromises = [
-                  registration.sync.register("location-sync").catch((error) => {
-                    console.warn("[PWA] Failed to register location-sync:", error.message)
+                  registration.sync?.register("location-sync").catch((err: any) => {
+                    console.warn("[PWA] Failed to register location-sync:", err?.message || String(err))
                   }),
-                  registration.sync.register("attendance-sync").catch((error) => {
-                    console.warn("[PWA] Failed to register attendance-sync:", error.message)
+                  registration.sync?.register("attendance-sync").catch((err: any) => {
+                    console.warn("[PWA] Failed to register attendance-sync:", err?.message || String(err))
                   }),
-                  registration.sync.register("proximity-sync").catch((error) => {
-                    console.warn("[PWA] Failed to register proximity-sync:", error.message)
+                  registration.sync?.register("proximity-sync").catch((err: any) => {
+                    console.warn("[PWA] Failed to register proximity-sync:", err?.message || String(err))
                   }),
                 ]
 
@@ -66,8 +66,8 @@ export function PWAServiceWorker() {
                 const successful = results.filter((result) => result.status === "fulfilled").length
                 console.log(`[PWA] Registered ${successful}/${results.length} sync events on online`)
               })
-              .catch((error) => {
-                console.warn("[PWA] Failed to register sync events on online:", error.message)
+              .catch((err: any) => {
+                console.warn("[PWA] Failed to register sync events on online:", err?.message || String(err))
               })
           }
         }
@@ -171,23 +171,23 @@ export function PWAServiceWorker() {
 
             try {
               // Register initial sync events with correct tags
-              const syncPromises = [
-                registration.sync.register("location-sync").catch((error) => {
-                  console.warn("[PWA] Failed to register initial location-sync:", error.message)
-                }),
-                registration.sync.register("attendance-sync").catch((error) => {
-                  console.warn("[PWA] Failed to register initial attendance-sync:", error.message)
-                }),
-                registration.sync.register("proximity-sync").catch((error) => {
-                  console.warn("[PWA] Failed to register initial proximity-sync:", error.message)
-                }),
-              ]
+                const syncPromises = [
+                  registration.sync?.register("location-sync").catch((err: any) => {
+                    console.warn("[PWA] Failed to register initial location-sync:", err?.message || String(err))
+                  }),
+                  registration.sync?.register("attendance-sync").catch((err: any) => {
+                    console.warn("[PWA] Failed to register initial attendance-sync:", err?.message || String(err))
+                  }),
+                  registration.sync?.register("proximity-sync").catch((err: any) => {
+                    console.warn("[PWA] Failed to register initial proximity-sync:", err?.message || String(err))
+                  }),
+                ]
 
-              const results = await Promise.allSettled(syncPromises)
-              const successful = results.filter((result) => result.status === "fulfilled").length
-              console.log(`[PWA] Registered ${successful}/${results.length} initial sync events`)
-            } catch (error) {
-              console.warn("[PWA] Failed to register initial sync events:", error.message)
+                const results = await Promise.allSettled(syncPromises)
+                const successful = results.filter((result) => result.status === "fulfilled").length
+                console.log(`[PWA] Registered ${successful}/${results.length} initial sync events`)
+            } catch (err: any) {
+              console.warn("[PWA] Failed to register initial sync events:", err?.message || String(err))
             }
           } else {
             console.log("[PWA] Background sync not supported in this environment")

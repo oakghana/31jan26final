@@ -28,6 +28,11 @@ interface UserProfile {
   department_id?: string
 }
 
+interface EnrichedViolation extends Violation {
+  attempted_user?: UserProfile | null
+  bound_user?: UserProfile | null
+}
+
 export default function DeviceViolationsClient({
   userRole,
   departmentId,
@@ -35,7 +40,7 @@ export default function DeviceViolationsClient({
   userRole: string
   departmentId?: string
 }) {
-  const [violations, setViolations] = useState<Violation[]>([])
+  const [violations, setViolations] = useState<EnrichedViolation[]>([])
   const [loading, setLoading] = useState(true)
   const router = useRouter()
 
@@ -69,23 +74,25 @@ export default function DeviceViolationsClient({
 
       // If we have violations, fetch user profiles separately
       if (data && data.length > 0) {
-        const userIds = [...new Set([...data.map((v) => v.attempted_user_id), ...data.map((v) => v.bound_user_id)])]
+        const dataArr = data as Violation[]
+        const userIds = [...new Set([...dataArr.map((v) => v.attempted_user_id), ...dataArr.map((v) => v.bound_user_id)])]
 
         const { data: profiles } = await supabase.from("user_profiles").select("*").in("id", userIds)
+        const profilesArr = (profiles || []) as UserProfile[]
 
-        const profileMap = new Map(profiles?.map((p) => [p.id, p]) || [])
+        const profileMap = new Map(profilesArr.map((p) => [p.id, p]))
 
-        const enrichedViolations = data
+        const enrichedViolations: EnrichedViolation[] = dataArr
           .map((v) => ({
             ...v,
-            attempted_user: profileMap.get(v.attempted_user_id),
-            bound_user: profileMap.get(v.bound_user_id),
+            attempted_user: profileMap.get(v.attempted_user_id) || null,
+            bound_user: profileMap.get(v.bound_user_id) || null,
           }))
           .filter((v) => v.attempted_user && v.bound_user) // Filter out any missing profiles
 
         // Filter by department for department heads
         if (userRole === "department_head" && departmentId) {
-          setViolations(enrichedViolations.filter((v) => v.attempted_user.department_id === departmentId))
+          setViolations(enrichedViolations.filter((v) => v.attempted_user?.department_id === departmentId))
         } else {
           setViolations(enrichedViolations)
         }

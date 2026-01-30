@@ -299,26 +299,26 @@ export function Sidebar({ user, profile }: SidebarProps) {
 
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-40 w-64 bg-gradient-to-b from-green-800 via-green-900 to-black backdrop-blur-xl border-r border-green-600/50 shadow-2xl transform transition-all duration-300 ease-out lg:translate-x-0 text-orange-200",
+          "fixed inset-y-0 left-0 z-40 w-64 bg-primary-gradient backdrop-blur-xl border-r border-green-600/50 shadow-2xl transform transition-all duration-300 ease-out lg:translate-x-0 text-white",
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         <div className="flex flex-col h-full">
-          <div className="flex items-center gap-3 p-6 border-b border-green-600/50 bg-gradient-to-r from-green-700/20 to-green-800/20">
-            <div className="relative p-2 bg-orange-500/20 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105">
+          <div className="flex items-center gap-3 p-6 border-b border-green-600/50 sidebar-header-gradient">
+            <div className="relative p-2 bg-green-800/20 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105">
               <Image src="/images/qcc-logo.png" alt="QCC Logo" width={36} height={36} className="rounded-lg" />
-              <div className="absolute inset-0 bg-gradient-to-br from-orange-300/20 to-transparent rounded-xl opacity-0 hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-br from-green-300/20 to-transparent rounded-xl opacity-0 hover:opacity-100 transition-opacity duration-300" />
             </div>
             <div>
-              <h2 className="font-bold text-orange-200 text-lg tracking-tight">QCC Attendance</h2>
-              <p className="text-xs text-orange-300/80 font-medium">Electronic System</p>
+              <h2 className="font-bold text-white text-lg tracking-tight">QCC Attendance</h2>
+              <p className="text-xs text-green-100/80 font-medium">Electronic System</p>
             </div>
           </div>
 
           <nav className="flex-1 p-4 space-y-8 overflow-y-auto">
             <div className="space-y-2">
               <div className="px-3 mb-3">
-                <h3 className="text-xs font-semibold text-purple-200 uppercase tracking-wider">Main</h3>
+                <h3 className="text-xs font-semibold text-green-200 uppercase tracking-wider">Main</h3>
               </div>
               {mainItems.map((item) => {
                 const Icon = item.icon
@@ -331,8 +331,8 @@ export function Sidebar({ user, profile }: SidebarProps) {
                     className={cn(
                       "group flex items-center gap-3 px-4 py-4 rounded-xl text-sm font-medium transition-all duration-300 relative overflow-hidden touch-manipulation min-h-[48px]",
                       isActive
-                        ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/25 scale-[1.02]"
-                        : "text-orange-200 hover:bg-gradient-to-r hover:from-green-700/30 hover:to-green-800/30 hover:text-orange-200 hover:shadow-md hover:scale-[1.01]",
+                        ? "bg-primary-gradient-r text-white shadow-lg shadow-green-500/25 scale-[1.02]"
+                        : "text-white hover:bg-primary-gradient-r hover:text-white hover:shadow-md hover:scale-[1.01]",
                     )}
                   >
                     <Icon
@@ -354,12 +354,12 @@ export function Sidebar({ user, profile }: SidebarProps) {
             {adminItems.length > 0 && (
               <div className="space-y-2">
                 <div className="px-3 mb-3 flex items-center justify-between">
-                  <h3 className="text-xs font-semibold text-orange-300/80 uppercase tracking-wider">
+                  <h3 className="text-xs font-semibold text-green-100/80 uppercase tracking-wider">
                     Administration
                   </h3>
                   <Badge
                     variant="secondary"
-                    className="text-xs px-2 py-0.5 bg-orange-500/20 text-orange-100 border-orange-400/30"
+                    className="text-xs px-2 py-0.5 bg-green-800/20 text-green-100 border-green-400/30"
                   >
                     Admin
                   </Badge>
@@ -376,7 +376,7 @@ export function Sidebar({ user, profile }: SidebarProps) {
                           <button
                             className={cn(
                               "w-full group flex items-center gap-3 px-4 py-4 rounded-xl text-sm font-medium transition-all duration-300 touch-manipulation min-h-[48px]",
-                              isActive ? "bg-gradient-to-r from-green-500 to-green-600 text-white hover:bg-green-600/90 shadow-lg shadow-green-500/25" : "text-orange-200 hover:bg-gradient-to-r hover:from-purple-500/20 hover:to-purple-600/20 hover:shadow-md",
+                              isActive ? "bg-gradient-to-r from-green-500 to-green-600 text-white hover:bg-green-600/90 shadow-lg shadow-green-500/25" : "text-white hover:bg-gradient-to-r hover:from-green-700/30 hover:to-green-800/30 hover:shadow-md",
                             )}
                           >
                             <Icon className="h-5 w-5 flex-shrink-0" />
@@ -435,7 +435,7 @@ export function Sidebar({ user, profile }: SidebarProps) {
 
             <div className="space-y-2">
               <div className="px-3 mb-3">
-                <h3 className="text-xs font-semibold text-purple-200 uppercase tracking-wider">Settings</h3>
+                <h3 className="text-xs font-semibold text-green-200 uppercase tracking-wider">Settings</h3>
               </div>
               {settingsItems.map((item) => {
                 const Icon = item.icon
@@ -448,12 +448,8 @@ export function Sidebar({ user, profile }: SidebarProps) {
                     className={cn(
                       "group flex items-center gap-3 px-4 py-4 rounded-xl text-sm font-medium transition-all duration-300 relative overflow-hidden touch-manipulation min-h-[48px]",
                       isActive
-                        ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/25 scale-[1.02]"
-                        : "text-orange-200 hover:bg-gradient-to-r hover:from-green-700/30 hover:to-green-800/30 hover:text-orange-200 hover:shadow-md hover:scale-[1.01]",
-                    )}
-                  >
-                        ? "bg-gradient-to-r from-accent to-accent/90 text-accent-foreground shadow-lg shadow-accent/25 scale-[1.02]"
-                        : "text-sidebar-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/50 hover:text-foreground hover:shadow-md hover:scale-[1.01]",
+                        ? "bg-gradient-to-r from-green-700 to-green-800 text-white shadow-lg shadow-green-500/25 scale-[1.02]"
+                        : "text-white hover:bg-gradient-to-r hover:from-green-700/30 hover:to-green-800/30 hover:text-white hover:shadow-md hover:scale-[1.01]",
                     )}
                   >
                     <Icon
@@ -545,13 +541,7 @@ export function Sidebar({ user, profile }: SidebarProps) {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-border/50" />
-                <DropdownMenuItem
-                  onClick={handleSignOut}
-                  className="text-destructive focus:text-destructive focus:bg-destructive/10 flex items-center gap-3 px-3 py-3 cursor-pointer rounded-lg transition-all duration-200 touch-manipulation min-h-[44px]"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span className="font-medium">Sign Out</span>
-                </DropdownMenuItem>
+                {/* Sign Out removed from dropdown menu as per requirements */}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

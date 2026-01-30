@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { emailService } from "./email-service"
+import fs from "fs"
+import path from "path"
 
 interface BackupConfig {
   frequency: "hourly" | "daily" | "weekly"
@@ -130,7 +132,7 @@ class BackupService {
         timestamp,
         size: 0,
         tables: [],
-        error: error.message,
+        error: (error as any).message || String(error),
       }
     } finally {
       this.isRunning = false
@@ -151,7 +153,130 @@ class BackupService {
       size_bytes: backupSize,
       status: "completed",
       metadata: backupContent.metadata,
+      // also store a small serialized snapshot reference if DB supports it
+      backup_blob: backupContent.data ? JSON.stringify(backupContent.data) : null,
     })
+
+    // Also save full backup to disk for local restore convenience
+    try {
+      const backupsDir = path.resolve(process.cwd(), "backups")
+      if (!fs.existsSync(backupsDir)) fs.mkdirSync(backupsDir, { recursive: true })
+      const filePath = path.join(backupsDir, `${backupId}.json`)
+      fs.writeFileSync(filePath, JSON.stringify(backupContent, null, 2))
+      console.log(`[BackupService] Backup ${backupId} written to disk at ${filePath}`)
+    } catch (diskErr) {
+      console.warn("[BackupService] Failed to write backup to disk:", diskErr)
+    }
+  }
+
+  validateBackupContent(backupContent: { metadata: any; data: Record<string, any[]> }) {
+    const issues: string[] = []
+
+    if (!backupContent || typeof backupContent !== "object") {
+      issues.push("Invalid backup content: not an object")
+      return { valid: false, issues }
+    }
+
+    for (const table of Object.keys(backupContent.data || {})) {
+      const rows = backupContent.data[table] || []
+      const ids = new Set<any>()
+      for (const r of rows) {
+        if (r == null || typeof r !== "object") {
+          issues.push(`Table ${table} contains invalid row (not object)`)
+          continue
+        }
+        // Basic check: ensure primary key 'id' exists
+        if (!Object.prototype.hasOwnProperty.call(r, "id")) {
+          issues.push(`Table ${table} has row without 'id'`)
+        } else {
+          if (ids.has(r.id)) {
+            issues.push(`Duplicate id ${r.id} in table ${table}`)
+          }
+          ids.add(r.id)
+        }
+      }
+    }
+
+    return { valid: issues.length === 0, issues }
+  }
+
+  async restoreBackupFromContent(
+    backupContent: { metadata: any; data: Record<string, any[]> },
+    options?: { dryRun?: boolean; ordered?: boolean },
+  ) {
+    try {
+      const supabase = await createClient()
+      const results: Record<string, { inserted?: number; error?: any; validated?: boolean }> = {}
+
+      // Validate content first
+      const validation = this.validateBackupContent(backupContent)
+      if (!validation.valid) {
+        return { success: false, validation }
+      }
+
+      const defaultOrder = [
+        // create independent/core tables first
+        "user_profiles",
+        "departments",
+        "districts",
+        "geofence_locations",
+        "settings",
+        "schedules",
+        // dependent tables later
+        "attendance_records",
+        "audit_logs",
+      ]
+
+      // Build ordered list: prefer defaultOrder, then any remaining tables
+      const providedTables = Object.keys(backupContent.data || {})
+      const orderedTables: string[] = []
+      for (const t of defaultOrder) {
+        if (providedTables.includes(t)) orderedTables.push(t)
+      }
+      for (const t of providedTables) {
+        if (!orderedTables.includes(t)) orderedTables.push(t)
+      }
+
+      for (const table of orderedTables) {
+        const rows = backupContent.data[table] || []
+        if (options?.dryRun) {
+          // In dry-run mode, only validate counts and basic row shapes
+          results[table] = { inserted: rows.length, validated: true }
+          continue
+        }
+
+        try {
+          if (rows.length === 0) {
+            results[table] = { inserted: 0 }
+            continue
+          }
+
+          // Use upsert to avoid unique constraint problems; assumes tables have primary key 'id'
+          const { error } = await supabase.from(table).upsert(rows)
+          if (error) {
+            console.error(`[BackupService] Failed to restore table ${table}:`, error)
+            results[table] = { error }
+          } else {
+            results[table] = { inserted: rows.length }
+          }
+        } catch (err) {
+          results[table] = { error: (err as any).message || String(err) }
+        }
+      }
+
+      // Log restore in audit_logs
+      await supabase.from("audit_logs").insert({
+        user_id: null,
+        action: "system_restore_completed",
+        table_name: "system",
+        details: { tables: Object.keys(backupContent.data || {}) },
+      })
+
+      return { success: true, results }
+    } catch (error) {
+      console.error("[BackupService] Restore failed:", error)
+      return { success: false, error: (error as any).message || String(error) }
+    }
   }
 
   private async cleanupOldBackups(retentionDays: number) {
@@ -207,7 +332,7 @@ class BackupService {
       sizeKB: Math.round(metadata.size_bytes / 1024),
       tableCount: metadata.tables.length,
       tableSummary: metadata.tables
-        .map((table) => `<li>${table}: ${metadata.record_counts[table]} records</li>`)
+        .map((table: string) => `<li>${table}: ${metadata.record_counts[table]} records</li>`)
         .join(""),
     }
 

@@ -30,7 +30,7 @@ export async function GET() {
     const formattedStaff =
       staff?.map((s) => ({
         ...s,
-        department_name: s.departments?.name || null,
+        department_name: (s as any)?.departments?.[0]?.name || (s as any)?.departments?.name || null,
       })) || []
 
     return NextResponse.json({ staff: formattedStaff })

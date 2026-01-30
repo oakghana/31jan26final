@@ -2,10 +2,20 @@ import QRCode from "qrcode"
 
 export interface QRCodeData {
   type: "attendance" | "location"
-  locationId: string
+  // support both camelCase and snake_case used across the codebase
+  locationId?: string
+  location_id?: string
   timestamp: number
   signature: string
+  // optional GPS info that some callers attach
+  userLatitude?: number
+  userLongitude?: number
 }
+
+// Also export under the old expected names to tolerate usages elsewhere
+export type QRCodeDataExport = QRCodeData
+
+export default QRCode
 
 export async function generateQRCode(data: QRCodeData): Promise<string> {
   const qrData = JSON.stringify(data)
@@ -30,10 +40,21 @@ export async function generateQRCode(data: QRCodeData): Promise<string> {
 export function parseQRCode(qrData: string): QRCodeData | null {
   try {
     const parsed = JSON.parse(qrData)
-    if (parsed.type && parsed.locationId && parsed.timestamp && parsed.signature) {
-      return parsed as QRCodeData
+
+    // allow either locationId or location_id
+    if (!parsed || !parsed.type || !parsed.timestamp || !parsed.signature) return null
+
+    const normalized: QRCodeData = {
+      type: parsed.type,
+      timestamp: parsed.timestamp,
+      signature: parsed.signature,
+      locationId: parsed.locationId || parsed.location_id,
+      location_id: parsed.location_id || parsed.locationId,
+      userLatitude: parsed.userLatitude ?? parsed.userLatitude,
+      userLongitude: parsed.userLongitude ?? parsed.userLongitude,
     }
-    return null
+
+    return normalized
   } catch {
     return null
   }
@@ -63,7 +84,9 @@ export function validateQRCode(qrData: QRCodeData): { isValid: boolean; reason?:
   }
 
   // Validate signature
-  const expectedSignature = generateSignature(qrData.locationId, qrData.timestamp)
+  const loc = qrData.locationId || qrData.location_id
+  if (!loc) return { isValid: false, reason: "Missing location id" }
+  const expectedSignature = generateSignature(String(loc), qrData.timestamp)
   if (qrData.signature !== expectedSignature) {
     return { isValid: false, reason: "Invalid QR code signature" }
   }

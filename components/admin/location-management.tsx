@@ -253,7 +253,22 @@ export function LocationManagement() {
   const handleEditLocation = async () => {
     if (!editingLocation) return
 
-    if (!validateLocationForm(editingLocation)) {
+    // editingLocation has numeric lat/long while validateLocationForm expects string fields (form shape)
+    const editingAsForm = editingLocation
+      ? {
+          name: editingLocation.name,
+          address: editingLocation.address,
+          latitude: String(editingLocation.latitude),
+          longitude: String(editingLocation.longitude),
+          radius_meters: String(editingLocation.radius_meters),
+          check_in_start_time: editingLocation.check_in_start_time || "",
+          check_out_end_time: editingLocation.check_out_end_time || "",
+          require_early_checkout_reason: editingLocation.require_early_checkout_reason ?? true,
+          working_hours_description: editingLocation.working_hours_description || "",
+        }
+      : null
+
+    if (!editingAsForm || !validateLocationForm(editingAsForm)) {
       setError("Please fix all form errors before saving")
       return
     }

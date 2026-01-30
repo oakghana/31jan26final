@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { type NextRequest, NextResponse } from "next/server"
+import { unwrapJoined } from "@/lib/db-utils"
 
 export async function GET(request: NextRequest) {
   try {
@@ -175,11 +176,9 @@ export async function GET(request: NextRequest) {
       filteredRecords = filteredRecords.filter((record) => {
         const user = userMap.get(record.user_id)
         // Check if user's assigned location is in the selected district
-        return (
-          user?.assigned_location?.district_id === districtId ||
-          // Or if the check-in location is in the selected district
-          record.check_in_location?.district_id === districtId
-        )
+        const userAssignedDistrict = unwrapJoined(user?.assigned_location as any)?.district_id
+        const checkInDistrict = unwrapJoined(record.check_in_location as any)?.district_id
+        return userAssignedDistrict === districtId || checkInDistrict === districtId
       })
     }
 
@@ -224,7 +223,7 @@ export async function GET(request: NextRequest) {
     // Group by department
     const departmentStats = enrichedRecords.reduce(
       (acc, record) => {
-        const deptName = record.user_profiles?.departments?.name || "Unknown"
+        const deptName = unwrapJoined(record.user_profiles?.departments as any)?.name || "Unknown"
         if (!acc[deptName]) {
           acc[deptName] = { count: 0, totalHours: 0 }
         }

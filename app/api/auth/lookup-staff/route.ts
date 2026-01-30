@@ -48,8 +48,9 @@ export async function POST(request: NextRequest) {
 
     console.log("[v0] Found profile for staff:", profile.first_name, profile.last_name)
     return NextResponse.json({ email: profile.email })
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("[v0] Staff lookup error:", error)
-    return NextResponse.json({ error: `Internal server error: ${error.message}` }, { status: 500 })
+    const msg = (error as any)?.message || String(error)
+    return NextResponse.json({ error: `Internal server error: ${msg}` }, { status: 500 })
   }
 }

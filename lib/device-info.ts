@@ -7,6 +7,7 @@ export interface DeviceInfo {
   isMobile: boolean
   isTablet: boolean
   isDesktop: boolean
+  isLaptop?: boolean
 }
 
 export function generateDeviceId(): string {
@@ -29,7 +30,7 @@ export function generateDeviceId(): string {
     new Date().getTimezoneOffset(),
     canvas.toDataURL(),
     navigator.hardwareConcurrency || 0, // CPU cores
-    navigator.deviceMemory || 0, // RAM in GB (if available)
+    (navigator as any).deviceMemory || 0, // RAM in GB (if available)
     navigator.maxTouchPoints || 0, // Touch support
     (navigator as any).connection?.effectiveType || "", // Network type
     navigator.platform,

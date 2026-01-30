@@ -29,11 +29,11 @@ export async function GET(request: NextRequest) {
     }
 
     const isAdmin = profile.role === "admin"
+    const deptName = ((profile as any).departments?.[0]?.name || (profile as any).departments?.name || "") as string
     const isHRDepartmentHead =
       profile.role === "department_head" &&
-      profile.departments &&
-      (profile.departments.name.toLowerCase().includes("hr") ||
-        profile.departments.name.toLowerCase().includes("human resource"))
+      deptName &&
+      (deptName.toLowerCase().includes("hr") || deptName.toLowerCase().includes("human resource"))
 
     if (!isAdmin && !isHRDepartmentHead) {
       return NextResponse.json({ error: "Insufficient permissions" }, { status: 403 })
@@ -137,11 +137,11 @@ export async function PUT(request: NextRequest) {
     }
 
     const isAdmin = profile.role === "admin"
+    const deptName2 = ((profile as any).departments?.[0]?.name || (profile as any).departments?.name || "") as string
     const isHRDepartmentHead =
       profile.role === "department_head" &&
-      profile.departments &&
-      (profile.departments.name.toLowerCase().includes("hr") ||
-        profile.departments.name.toLowerCase().includes("human resource"))
+      deptName2 &&
+      (deptName2.toLowerCase().includes("hr") || deptName2.toLowerCase().includes("human resource"))
 
     if (!isAdmin && !isHRDepartmentHead) {
       return NextResponse.json({ error: "Insufficient permissions" }, { status: 403 })

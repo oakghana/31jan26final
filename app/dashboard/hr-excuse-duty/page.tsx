@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { HRExcuseDutyClient } from "@/components/admin/hr-excuse-duty-client"
+import { unwrapJoined } from "@/lib/db-utils"
 
 export default async function HRExcuseDutyPage() {
   const supabase = await createClient()
@@ -30,11 +31,11 @@ export default async function HRExcuseDutyPage() {
   }
 
   const isAdmin = profile.role === "admin"
+  const dept = unwrapJoined(profile.departments as any)
   const isHRDepartmentHead =
     profile.role === "department_head" &&
-    profile.departments &&
-    (profile.departments.name.toLowerCase().includes("hr") ||
-      profile.departments.name.toLowerCase().includes("human resource"))
+    dept &&
+    (dept.name.toLowerCase().includes("hr") || dept.name.toLowerCase().includes("human resource"))
 
   if (!isAdmin && !isHRDepartmentHead) {
     redirect("/dashboard")

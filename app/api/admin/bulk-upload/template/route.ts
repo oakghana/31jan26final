@@ -51,7 +51,7 @@ export async function GET() {
     // Create CSV content
     const csvContent = [
       headers.join(","),
-      ...sampleData.map((row) => headers.map((header) => `"${row[header] || ""}"`).join(",")),
+      ...sampleData.map((row) => headers.map((header) => `"${(row as any)[header] || ""}"`).join(",")),
     ].join("\n")
 
     // Add format instructions as comments

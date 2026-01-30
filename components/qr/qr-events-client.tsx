@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { QrCode, Calendar, MapPin, Users, Plus, Search } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { QRScanner } from "@/components/qr/qr-scanner"
-import type { QRCodeData } from "@/components/qr/qr-scanner" // Assuming QRCodeData is defined here
+import type { QRCodeData } from "@/lib/qr-code"
 
 interface QREvent {
   id: string
@@ -360,7 +360,7 @@ export function QREventsClient() {
               <CardDescription>Position the QR code within the camera frame</CardDescription>
             </CardHeader>
             <CardContent>
-              <QRScanner onScan={handleQRScan} />
+              <QRScanner onScanSuccess={handleQRScan} onClose={() => setShowScanner(false)} />
               <Button
                 variant="outline"
                 onClick={() => {

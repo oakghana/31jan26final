@@ -34,7 +34,7 @@ export function QuickActions() {
   ]
 
   return (
-    <Card className="shadow-lg hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-green-800 via-green-900 to-black text-orange-200 backdrop-blur-sm border-green-600/50">
+    <Card className="shadow-lg hover:shadow-xl transition-all duration-300 border-0 bg-action-gradient text-orange-200 backdrop-blur-sm border-green-600/50">
       <CardHeader className="pb-6">
         <CardTitle className="text-xl font-heading font-bold flex items-center gap-3">
           <div className="p-2 bg-orange-500/20 rounded-xl shadow-sm">
@@ -53,7 +53,7 @@ export function QuickActions() {
             <Button
               key={action.href}
               asChild
-              className={`h-auto w-full flex items-center gap-6 p-6 bg-gradient-to-r ${action.gradient} ${action.hoverGradient} border ${action.border} transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] touch-manipulation group relative overflow-hidden text-orange-200`}
+              className={`h-auto w-full flex items-center gap-6 p-6 bg-primary-gradient-r hover-bg-primary-dark border ${action.border} transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] touch-manipulation group relative overflow-hidden text-orange-200`}
               variant="outline"
             >
               <Link href={action.href}>

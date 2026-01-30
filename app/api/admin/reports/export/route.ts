@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
           const csvRows = exportData.map((row) =>
             csvHeaders
               .map((header) => {
-                const value = row[header] || ""
+                const value = (row as any)[header] || ""
                 // Escape quotes and wrap in quotes if contains comma, quote, or newline
                 if (typeof value === "string" && (value.includes(",") || value.includes('"') || value.includes("\n"))) {
                   return `"${value.replace(/"/g, '""')}"`

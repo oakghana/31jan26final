@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { type NextRequest, NextResponse } from "next/server"
+import { unwrapJoined } from "@/lib/db-utils"
 
 export async function POST(request: NextRequest) {
   try {
@@ -104,13 +105,14 @@ export async function POST(request: NextRequest) {
               .maybeSingle()
 
             if (deptHead) {
+              const boundProfile = unwrapJoined(existingBinding.user_profiles as any)
               await supabase.from("staff_notifications").insert({
                 recipient_id: deptHead.id,
                 sender_id: user.id,
                 sender_role: "system",
                 sender_label: "Security Alert",
                 notification_type: "security_violation",
-                message: `Security Alert: ${currentUserProfile.first_name} ${currentUserProfile.last_name} (${currentUserProfile.email}) attempted to login using a device already registered to ${existingBinding.user_profiles.first_name} ${existingBinding.user_profiles.last_name}. This may indicate device sharing or unauthorized access. Please investigate.`,
+                message: `Security Alert: ${currentUserProfile.first_name} ${currentUserProfile.last_name} (${currentUserProfile.email}) attempted to login using a device already registered to ${boundProfile?.first_name || "Unknown"} ${boundProfile?.last_name || ""}. This may indicate device sharing or unauthorized access. Please investigate.`,
                 is_read: false,
               })
             }
@@ -119,11 +121,12 @@ export async function POST(request: NextRequest) {
           console.error("[v0] Failed to log violation or send notification:", notificationError)
         }
 
+        const boundProfile = unwrapJoined(existingBinding.user_profiles as any)
         return NextResponse.json({
           allowed: false,
           violation: true,
           message: `This device is already registered to another staff member. Each device can only be used by one person. Please contact your supervisor or IT department.`,
-          bound_to_email: existingBinding.user_profiles.email,
+          bound_to_email: boundProfile?.email,
         })
       }
 

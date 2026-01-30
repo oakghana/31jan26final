@@ -204,9 +204,9 @@ export async function GET(request: NextRequest) {
         const stats = locationMap.get(location.id) || { checkins: 0, hours: [] }
         const peakHour =
           stats.hours.length > 0
-            ? stats.hours.reduce((a, b, i, arr) =>
-                arr.filter((v) => v === a).length >= arr.filter((v) => v === b).length ? a : b,
-              )
+            ? stats.hours.reduce((a: number, b: number, i: number, arr: number[]) =>
+              arr.filter((v: number) => v === a).length >= arr.filter((v: number) => v === b).length ? a : b,
+                  )
             : 9
 
         return {

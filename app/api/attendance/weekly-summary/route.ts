@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { NextResponse } from "next/server"
+import { unwrapJoined } from "@/lib/db-utils"
 
 export const dynamic = "force-dynamic"
 
@@ -95,12 +96,14 @@ export async function GET(request: Request) {
     const workDaysInWeek = 5
     const daysAbsent = workDaysInWeek - daysWorked
 
+    const departmentName = unwrapJoined(profile?.departments as any)?.name
+
     const summary = {
       weekStart,
       weekEnd,
       userName: profile ? `${profile.first_name} ${profile.last_name}` : "User",
       userEmail: profile?.email,
-      department: profile?.departments?.name,
+      department: departmentName,
       daysWorked,
       totalCheckIns, // Added check-in count
       totalCheckOuts, // Added check-out count

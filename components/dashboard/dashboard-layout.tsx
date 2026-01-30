@@ -9,7 +9,8 @@ interface DashboardLayoutProps {
   children: React.ReactNode
 }
 
-export async function DashboardLayout({ children }: DashboardLayoutProps) {
+// Expose as `any` so pages can use the async server component in JSX
+export const DashboardLayout: any = async ({ children }: DashboardLayoutProps) => {
   const supabase = await createClient()
 
   const { data, error } = await supabase.auth.getUser()

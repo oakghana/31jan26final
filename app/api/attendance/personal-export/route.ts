@@ -74,6 +74,12 @@ export async function POST(request: NextRequest) {
       .eq("id", user.id)
       .single()
 
+    const records = attendanceRecords as any[]
+
+    const departmentName = Array.isArray(userProfile?.departments)
+      ? userProfile?.departments?.[0]?.name
+      : (userProfile as any)?.departments?.name
+
     if (format === "csv") {
       const csvContent = [
         [
@@ -90,7 +96,7 @@ export async function POST(request: NextRequest) {
           "Remote Location",
           "Notes",
         ].join(","),
-        ...attendanceRecords.map((record) => {
+        ...records.map((record) => {
           const checkInDate = new Date(record.check_in_time)
           const dayOfWeek = checkInDate.toLocaleDateString("en-US", { weekday: "long" })
 
@@ -126,7 +132,7 @@ export async function POST(request: NextRequest) {
         `# Personal Attendance Report`,
         `# Employee: ${userProfile?.first_name} ${userProfile?.last_name}`,
         `# Employee ID: ${userProfile?.employee_id}`,
-        `# Department: ${userProfile?.departments?.name || "N/A"}`,
+      `# Department: ${departmentName || "N/A"}`,
         `# Period: ${startDate} to ${endDate}`,
         `# Generated: ${new Date().toLocaleString()}`,
         `#`,
@@ -174,7 +180,7 @@ export async function POST(request: NextRequest) {
           reportType: "personal_attendance",
           employeeName: `${userProfile?.first_name} ${userProfile?.last_name}`,
           employeeId: userProfile?.employee_id,
-          department: userProfile?.departments?.name,
+          department: departmentName,
         },
       }
 

@@ -47,7 +47,7 @@ export default function ExcuseDutyPage() {
       <div className="grid gap-6 lg:grid-cols-4">
         {/* Sidebar */}
         <div className="lg:col-span-1">
-          <ExcuseDutySidebar activeSection={activeSection} onSectionChange={setActiveSection} stats={stats} />
+          <ExcuseDutySidebar activeSection={activeSection} onSectionChange={setActiveSection} stats={stats ?? undefined} />
         </div>
 
         {/* Main Content */}

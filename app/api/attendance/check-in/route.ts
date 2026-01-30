@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     const today = new Date().toISOString().split("T")[0]
     const { data: existingRecord, error: checkError } = await supabase
       .from("attendance_records")
-      .select("id, check_in_time, check_out_time")
+      .select("id, check_in_time, check_out_time, work_hours")
       .eq("user_id", user.id)
       .gte("check_in_time", `${today}T00:00:00`)
       .lt("check_in_time", `${today}T23:59:59`)
@@ -39,9 +39,8 @@ export async function POST(request: NextRequest) {
       if (body.device_info?.device_id) {
         const ipAddress = request.ip || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null
 
-        await supabase
-          .from("device_security_violations")
-          .insert({
+        try {
+          await supabase.from("device_security_violations").insert({
             device_id: body.device_info.device_id,
             ip_address: ipAddress,
             attempted_user_id: user.id,
@@ -49,9 +48,12 @@ export async function POST(request: NextRequest) {
             violation_type: "double_checkin_attempt",
             device_info: body.device_info,
           })
-          .catch((err) => {
-            console.log("[v0] Could not log security violation (table may not exist):", err.message)
-          })
+        } catch (err: unknown) {
+          console.log(
+            "[v0] Could not log security violation (table may not exist):",
+            (err as any)?.message ?? err,
+          )
+        }
       }
 
       const checkInTime = new Date(existingRecord.check_in_time).toLocaleTimeString()
@@ -396,7 +398,7 @@ export async function POST(request: NextRequest) {
     const checkInMinutes = checkInTime.getMinutes()
     const isLateArrival = checkInHour > 9 || (checkInHour === 9 && checkInMinutes > 0)
 
-    const attendanceData = {
+    const attendanceData: Record<string, any> = {
       user_id: user.id,
       check_in_time: checkInTime.toISOString(),
       check_in_location_id: location_id,

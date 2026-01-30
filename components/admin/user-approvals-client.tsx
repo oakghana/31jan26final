@@ -77,7 +77,7 @@ export function UserApprovalsClient() {
       if (error) throw error
 
       const formattedUsers =
-        data?.map((user) => ({
+        data?.map((user: any) => ({
           ...user,
           department_name: user.departments?.name || "No Department",
           region: "Ghana",
@@ -86,8 +86,9 @@ export function UserApprovalsClient() {
 
       setPendingUsers(formattedUsers)
       setError(null)
-    } catch (error) {
-      setError(`Failed to load pending users: ${error.message || "Unknown error"}`)
+    } catch (err: unknown) {
+      const error: any = err
+      setError(`Failed to load pending users: ${error?.message || "Unknown error"}`)
     } finally {
       setIsLoading(false)
     }
@@ -120,13 +121,14 @@ export function UserApprovalsClient() {
             ip_address: "admin_action",
             user_agent: "admin_dashboard",
           })
-          .then(({ error: auditError }) => {
-            if (auditError) console.warn("Failed to log audit entry:", auditError)
-          })
+          .then(({ error: auditError }: any) => {
+              if (auditError) console.warn("Failed to log audit entry:", auditError)
+            })
 
         setError(null)
-      } catch (error) {
-        setError(`Failed to ${approve ? "approve" : "reject"} user: ${error.message || "Unknown error"}`)
+      } catch (err: unknown) {
+        const error: any = err
+        setError(`Failed to ${approve ? "approve" : "reject"} user: ${error?.message || "Unknown error"}`)
         fetchPendingUsers()
       }
     },

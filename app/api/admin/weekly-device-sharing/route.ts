@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { type NextRequest, NextResponse } from "next/server"
+import { unwrapJoined } from "@/lib/db-utils"
 
 export async function GET(request: NextRequest) {
   try {
@@ -128,12 +129,13 @@ export async function GET(request: NextRequest) {
       const device = deviceMap.get(key)!
       if (!device.users.has(session.user_id)) {
         device.users.add(session.user_id)
+        const dept = unwrapJoined(userProfile.departments as any)
         device.userDetails.push({
           user_id: session.user_id,
           first_name: userProfile.first_name,
           last_name: userProfile.last_name,
           email: userProfile.email,
-          department_name: userProfile.departments?.name || "Unknown",
+          department_name: dept?.name || "Unknown",
           last_used: session.created_at,
         })
       }

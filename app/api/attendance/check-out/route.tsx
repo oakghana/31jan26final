@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { type NextRequest, NextResponse } from "next/server"
 import { validateCheckoutLocation, type LocationData } from "@/lib/geolocation"
+import { unwrapJoined } from "@/lib/db-utils"
 
 export async function POST(request: NextRequest) {
   try {
@@ -73,9 +74,8 @@ export async function POST(request: NextRequest) {
       const deviceId = request.headers.get("x-device-id") || "unknown"
       const ipAddress = request.ip || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null
 
-      await supabase
-        .from("device_security_violations")
-        .insert({
+      try {
+        await supabase.from("device_security_violations").insert({
           device_id: deviceId,
           ip_address: ipAddress,
           attempted_user_id: user.id,
@@ -86,12 +86,13 @@ export async function POST(request: NextRequest) {
             timestamp: new Date().toISOString(),
           },
         })
-        .catch((err) => {
-          // Ignore if table doesn't exist yet
-          if (err.code !== "PGRST205") {
-            console.error("[v0] Failed to log checkout violation:", err)
-          }
-        })
+      } catch (err: unknown) {
+        const e = err as any
+        // Ignore if table doesn't exist yet
+        if (e?.code !== "PGRST205") {
+          console.error("[v0] Failed to log checkout violation:", e?.message ?? e)
+        }
+      }
 
       return NextResponse.json(
         {
@@ -367,8 +368,9 @@ export async function POST(request: NextRequest) {
       .maybeSingle()
 
     // Get location-specific checkout end time (default to 17:00 if not set)
-    const checkOutEndTime = userProfileData?.assigned_location?.check_out_end_time || "17:00"
-    const requireEarlyCheckoutReason = userProfileData?.assigned_location?.require_early_checkout_reason ?? true
+    const assignedLocation = unwrapJoined(userProfileData?.assigned_location as any)
+    const checkOutEndTime = assignedLocation?.check_out_end_time || "17:00"
+    const requireEarlyCheckoutReason = assignedLocation?.require_early_checkout_reason ?? true
     
     // Parse checkout end time (HH:MM format)
     const [endHour, endMinute] = checkOutEndTime.split(":").map(Number)
@@ -381,7 +383,7 @@ export async function POST(request: NextRequest) {
 
     console.log("[v0] API Checkout validation:", {
       userId: user.id,
-      assignedLocation: userProfileData?.assigned_location?.name || "Unknown",
+      assignedLocation: assignedLocation?.name || "Unknown",
       checkOutEndTime,
       currentTime: `${checkOutTime.getHours()}:${checkOutTime.getMinutes().toString().padStart(2, '0')}`,
       isEarlyCheckout,

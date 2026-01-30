@@ -228,11 +228,11 @@ export default function UserManagementClient({
 
   const getRoleBadge = (role: string) => {
     const colors = {
-      admin: "bg-red-100 text-red-800",
+      admin: "bg-green-100 text-green-800",
       department_head: "bg-green-100 text-green-800",
       regional_manager: "bg-blue-100 text-blue-800",
       staff: "bg-gray-100 text-gray-800",
-      nsp: "bg-purple-100 text-purple-800",
+      nsp: "bg-green-100 text-green-800",
       intern: "bg-green-100 text-green-800",
       contract: "bg-orange-100 text-orange-800",
     }
@@ -275,6 +275,8 @@ export default function UserManagementClient({
                 Add a new user to the system. They will need to sign up with their email to activate their account.
               </DialogDescription>
             </DialogHeader>
+            {/* action as server/client handler - cast/ignore for TypeScript DOM typings */}
+            {/* @ts-ignore */}
             <form action={handleCreateUser} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>

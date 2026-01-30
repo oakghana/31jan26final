@@ -55,48 +55,70 @@
 }
 
 .dark {
-  /* Much brighter dark theme with lighter backgrounds and better contrast */
-  --background: oklch(0.25 0.015 120); /* Much lighter dark background */
-  --foreground: oklch(0.98 0.002 120); /* Very light text */
-  --card: oklch(0.3 0.02 120); /* Much lighter dark cards */
-  --card-foreground: oklch(0.98 0.002 120); /* Very light text on cards */
-  --popover: oklch(0.3 0.02 120); /* Much lighter dark popover */
-  --popover-foreground: oklch(0.98 0.002 120); /* Very light text */
+  /* Dark themed palette tuned to logo colors + dark green accents */
+  --background: #0b0f0c; /* very dark olive/near-black background */
+  --foreground: #e7f6ec; /* light greenish text for contrast */
+  --card: #0f1410; /* slightly lighter card surface */
+  --card-foreground: #e7f6ec;
+  --popover: #0f1410;
+  --popover-foreground: #e7f6ec;
 
-  --primary: oklch(0.7 0.22 140); /* Much brighter green primary */
-  --primary-foreground: oklch(0.05 0.01 120); /* Dark text on bright green */
+  /* Primary: deep QCC green (logo-inspired) */
+  --primary: #1f6f3a; /* dark green */
+  --primary-dark: #144b33;
+  --primary-foreground: #ffffff;
 
-  --secondary: oklch(0.35 0.02 120); /* Much lighter dark gray */
-  --secondary-foreground: oklch(0.98 0.002 120); /* Very light text */
+  --secondary: #0d1813; /* deep muted background */
+  --secondary-foreground: #cfe6d6; /* muted light text */
 
-  --muted: oklch(0.32 0.02 120); /* Much lighter dark muted background */
-  --muted-foreground: oklch(0.8 0.015 120); /* Much brighter medium gray text */
+  --muted: #0e1a15;
+  --muted-foreground: #9fc9aa;
 
-  --accent: oklch(0.8 0.22 45); /* Much brighter orange accent */
-  --accent-foreground: oklch(0.05 0.01 120); /* Dark text on bright orange */
+  /* Accent: logo orange for highlights */
+  --accent: #ff7a00; /* QCC logo orange-ish */
+  --accent-foreground: #0b0f0c;
 
-  --destructive: oklch(0.7 0.25 25); /* Much brighter red */
-  --destructive-foreground: oklch(0.98 0.002 120); /* Very light text */
+  --destructive: #c33a2b;
+  --destructive-foreground: #ffffff;
 
-  --border: oklch(0.4 0.02 120); /* Much lighter dark border */
-  --input: oklch(0.32 0.02 120); /* Much lighter dark input background */
-  --ring: oklch(0.7 0.22 140); /* Much brighter green ring */
+  --border: #122015;
+  --input: #0e1a15;
+  --ring: #1f6f3a;
 
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  --chart-1: #2a8f4e;
+  --chart-2: #1f6f3a;
+  --chart-3: #4aa06a;
+  --chart-4: #ff9a48;
+  --chart-5: #c7e9c8;
 
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  /* Sidebar tuned dark with green accents */
+  --sidebar: #07100d;
+  --sidebar-foreground: #dff5e6;
+  --sidebar-primary: #144b33;
+  --sidebar-primary-foreground: #e6f9ec;
+  --sidebar-accent: #0b2018;
+  --sidebar-accent-foreground: #dfeee0;
+  --sidebar-border: #0f241a;
+  --sidebar-ring: #1f6f3a;
 }
+
+/* Theme utility gradients and helpers */
+.bg-primary-gradient {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+}
+.bg-primary-gradient-r {
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+}
+.bg-action-gradient {
+  background: linear-gradient(135deg, var(--primary) 10%, rgba(0,0,0,0.25) 100%);
+}
+.hover-bg-primary-dark:hover {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, #000000 100%);
+}
+.sidebar-header-gradient {
+  background: linear-gradient(90deg, rgba(31,111,58,0.12) 0%, rgba(11,32,24,0.06) 100%);
+}
+
 
 @theme inline {
   --font-sans: ui-sans-serif, system-ui, sans-serif;

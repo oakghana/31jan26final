@@ -83,7 +83,8 @@ export async function GET(request: NextRequest) {
         recipient_id: warning.recipient_id,
         recipient_name: recipient ? `${recipient.first_name} ${recipient.last_name}` : "Unknown",
         recipient_email: recipient?.email || "Unknown",
-        department_name: recipient?.departments?.name || "Unknown",
+        department_name:
+          (recipient as any)?.departments?.[0]?.name || (recipient as any)?.departments?.name || "Unknown",
         sender_id: warning.sender_id,
         sender_name: sender ? `${sender.first_name} ${sender.last_name}` : "Unknown",
         sender_role: warning.sender_role,

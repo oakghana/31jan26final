@@ -89,6 +89,28 @@ interface ReportSummary {
   departmentStats: Record<string, { count: number; totalHours: number }>
 }
 
+interface SimpleLocation {
+  id: string
+  name: string
+  address?: string
+}
+
+interface SimpleDistrict {
+  id: string
+  name: string
+}
+
+interface SimpleDepartment {
+  id: string
+  name: string
+}
+
+interface SimpleUser {
+  id: string
+  first_name: string
+  last_name: string
+}
+
 const COLORS = ["#4B8B3B", "#8B5CF6", "#6b7280", "#f97316", "#ea580c"]
 
 export function AttendanceReports() {
@@ -104,8 +126,8 @@ export function AttendanceReports() {
   })
   const [selectedDepartment, setSelectedDepartment] = useState("all")
   const [selectedUser, setSelectedUser] = useState("all")
-  const [locations, setLocations] = useState([])
-  const [districts, setDistricts] = useState([])
+  const [locations, setLocations] = useState<SimpleLocation[]>([])
+  const [districts, setDistricts] = useState<SimpleDistrict[]>([])
   const [selectedLocation, setSelectedLocation] = useState("all")
   const [selectedDistrict, setSelectedDistrict] = useState("all")
   const [exporting, setExporting] = useState(false)
@@ -121,8 +143,8 @@ export function AttendanceReports() {
     absenteeism: [],
   })
 
-  const [departments, setDepartments] = useState([])
-  const [users, setUsers] = useState([])
+  const [departments, setDepartments] = useState<SimpleDepartment[]>([])
+  const [users, setUsers] = useState<SimpleUser[]>([])
 
   useEffect(() => {
     fetchUserProfile()
@@ -162,7 +184,7 @@ export function AttendanceReports() {
           .eq("regional_manager_id", user.id)
           .eq("is_active", true)
 
-        setRegionalManagerLocations(assignments?.map(a => a.geofence_locations).filter(Boolean) || [])
+        setRegionalManagerLocations(assignments?.map((a: any) => a.geofence_locations).filter(Boolean) || [])
       }
     } catch (error) {
       console.error("Failed to fetch user profile:", error)
@@ -376,12 +398,13 @@ export function AttendanceReports() {
         window.URL.revokeObjectURL(url)
         console.log(`[v0] ${format} export completed successfully`)
       }
-    } catch (error) {
+    } catch (err: unknown) {
+      const error: any = err
       console.error("[v0] Export error:", error)
-      if (error.name === "AbortError") {
+      if (error?.name === "AbortError") {
         setExportError("Export timed out. Please try again with a smaller date range.")
       } else {
-        setExportError(`Failed to export ${format.toUpperCase()} report: ${error.message}`)
+        setExportError(`Failed to export ${format.toUpperCase()} report: ${error?.message || String(error)}`)
       }
     } finally {
       setExporting(false)
@@ -647,25 +670,25 @@ export function AttendanceReports() {
 
       {summary && (
         <div className="grid gap-4 md:grid-cols-6">
-          <Card className="bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 text-white border-purple-500/30">
+          <Card className="bg-gradient-to-br from-green-600 via-green-700 to-green-800 text-white border-green-500/30">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-white">Locations</CardTitle>
-              <MapPin className="h-4 w-4 text-purple-100" />
+              <MapPin className="h-4 w-4 text-green-100" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-white">{locations.length}</div>
-              <p className="text-xs text-purple-100">Active locations</p>
+              <p className="text-xs text-green-100">Active locations</p>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-red-600 via-red-700 to-red-800 text-white border-red-500/30">
+          <Card className="bg-gradient-to-br from-green-600 via-green-700 to-green-800 text-white border-green-500/30">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-white">Total Records</CardTitle>
-              <FileText className="h-4 w-4 text-red-100" />
+              <FileText className="h-4 w-4 text-green-100" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-white">{summary.totalRecords}</div>
-              <p className="text-xs text-red-100">Attendance entries</p>
+              <p className="text-xs text-green-100">Attendance entries</p>
             </CardContent>
           </Card>
 
@@ -979,7 +1002,7 @@ export function AttendanceReports() {
                           </TableCell>
                           <TableCell>
                             {record.is_check_in_outside_location || record.is_check_out_outside_location ? (
-                              <Badge variant="outline" className="text-red-600 border-red-300 bg-red-50">
+                              <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50">
                                 <AlertTriangle className="h-3 w-3 mr-1" />
                                 Remote Work
                               </Badge>
