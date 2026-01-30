@@ -73,12 +73,36 @@ export async function GET() {
 
     console.log("[v0] User Location API - Found locations:", locations?.length)
 
+    // If the user is a regional manager, also return the list of locations
+    // assigned to them (many-to-many) so the client can auto-populate available
+    // selections for that role.
+    let regionalAssignedLocations: any[] | null = null
+    if (profile.role === "regional_manager") {
+      const { data: assignments, error: rmError } = await supabase
+        .from("regional_manager_locations")
+        .select(`
+          location_id,
+          is_active,
+          assigned_at,
+          geofence_locations ( id, name, address, latitude, longitude, radius_meters, district_id )
+        `)
+        .eq("regional_manager_id", user.id)
+        .eq("is_active", true)
+
+      if (!rmError && assignments) {
+        regionalAssignedLocations = assignments.map((a: any) => a.geofence_locations).filter(Boolean)
+      } else {
+        regionalAssignedLocations = []
+      }
+    }
+
     return NextResponse.json({
       success: true,
       data: locations,
       user_role: profile.role,
       assigned_location_id: profile.assigned_location_id,
       assigned_location: profile.geofence_locations,
+      regional_assigned_locations: regionalAssignedLocations,
       message: "All QCC locations available for attendance within 50m proximity range",
     })
   } catch (error) {

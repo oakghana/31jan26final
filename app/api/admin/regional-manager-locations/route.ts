@@ -11,19 +11,26 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    // Check if user is admin
+    // Check user role. Admins can fetch any manager assignments; regional
+    // managers should be able to fetch their own assignments (without needing
+    // to pass a regional_manager_id param). Other roles are forbidden.
     const { data: profile } = await supabase
       .from("user_profiles")
       .select("role")
       .eq("id", user.id)
       .single()
 
-    if (!profile || !["admin"].includes(profile.role)) {
+    if (!profile || !["admin", "regional_manager"].includes(profile.role)) {
       return NextResponse.json({ error: "Insufficient permissions" }, { status: 403 })
     }
 
     const { searchParams } = new URL(request.url)
-    const regionalManagerId = searchParams.get("regional_manager_id")
+    let regionalManagerId = searchParams.get("regional_manager_id")
+
+    // If caller is a regional manager and didn't provide an id, default to their own
+    if (!regionalManagerId && profile.role === "regional_manager") {
+      regionalManagerId = user.id
+    }
 
     if (!regionalManagerId) {
       return NextResponse.json({ error: "Regional manager ID is required" }, { status: 400 })

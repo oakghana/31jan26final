@@ -45,21 +45,36 @@ export default async function AttendancePage() {
       }
     : null
 
-  // Fetch user profile to get assigned location
+  // Fetch user profile to get assigned location and role
   const { data: userProfile } = await supabase
     .from("user_profiles")
-    .select("assigned_location_id")
+    .select("assigned_location_id, role")
     .eq("id", user.id)
     .single()
 
-  // Fetch all locations and assigned location details
-  const { data: locations } = await supabase
-    .from("geofence_locations")
-    .select("*")
-    .eq("is_active", true)
-    .order("name")
+  let locations = null
 
-  const assignedLocation = locations?.find((loc) => loc.id === userProfile?.assigned_location_id) || null
+  // If user is a regional manager, fetch only their assigned (active) locations
+  if (userProfile?.role === "regional_manager") {
+    const { data: assignments } = await supabase
+      .from("regional_manager_locations")
+      .select(`geofence_locations(id,name,address,latitude,longitude,radius_meters,check_in_start_time,check_out_end_time,require_early_checkout_reason)`)
+      .eq("regional_manager_id", user.id)
+      .eq("is_active", true)
+
+    locations = (assignments || []).map((a: any) => a.geofence_locations).filter(Boolean)
+  } else {
+    // Otherwise fetch all active locations (admins, staff, etc.)
+    const { data } = await supabase
+      .from("geofence_locations")
+      .select("*")
+      .eq("is_active", true)
+      .order("name")
+
+    locations = data || []
+  }
+
+  const assignedLocation = locations?.find((loc: any) => loc.id === userProfile?.assigned_location_id) || null
 
   return (
     <DashboardLayout>
