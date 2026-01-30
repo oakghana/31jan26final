@@ -41,6 +41,7 @@ import {
   Archive,
   ShieldAlert,
   TrendingUp,
+  Lock,
 } from "lucide-react"
 import Image from "next/image"
 
@@ -53,6 +54,7 @@ interface SidebarProps {
     first_name: string
     last_name: string
     employee_id: string
+    profile_image_url?: string
     role: string
     departments?: {
       name: string
@@ -479,13 +481,7 @@ export function Sidebar({ user, profile }: SidebarProps) {
                 />
                 <span className="flex-1 text-left">{isClearingCache ? "Clearing..." : "Clear Cache"}</span>
               </button>
-              <button
-                onClick={handleSignOut}
-                className="group flex items-center gap-3 px-4 py-4 rounded-xl text-sm font-medium transition-all duration-300 relative overflow-hidden touch-manipulation min-h-[48px] w-full text-destructive hover:bg-gradient-to-r hover:from-destructive/10 hover:to-destructive/5 hover:text-destructive hover:shadow-md hover:scale-[1.01]"
-              >
-                <LogOut className="h-5 w-5 flex-shrink-0 transition-transform duration-300 group-hover:scale-105" />
-                <span className="flex-1 text-left">Sign Out</span>
-              </button>
+              {/* Sign Out moved to profile dropdown for a cleaner UX */}
             </div>
           </nav>
 
@@ -541,7 +537,24 @@ export function Sidebar({ user, profile }: SidebarProps) {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-border/50" />
-                {/* Sign Out removed from dropdown menu as per requirements */}
+                <DropdownMenuItem asChild>
+                  <Link
+                    href="/auth/force-password-change"
+                    className="flex items-center gap-3 px-3 py-3 cursor-pointer hover:bg-muted/50 rounded-lg transition-all duration-200 touch-manipulation min-h-[44px]"
+                  >
+                    <Lock className="h-4 w-4" />
+                    <span className="font-medium">Change Password</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <button
+                    onClick={handleSignOut}
+                    className="w-full text-left flex items-center gap-3 px-3 py-3 hover:bg-muted/50 rounded-lg transition-all duration-200 touch-manipulation"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span className="font-medium">Sign Out</span>
+                  </button>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
