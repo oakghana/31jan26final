@@ -66,17 +66,17 @@ interface SidebarProps {
 
 const navigationItems = [
   {
-    title: "Leave Notification",
-    href: "/dashboard/leave-notification",
-    icon: Briefcase,
-    roles: ["admin", "it-admin", "department_head", "regional_manager", "staff"],
-    category: "main",
-  },
-  {
     title: "Dashboard",
     href: "/dashboard",
     icon: Home,
     roles: ["admin", "department_head", "regional_manager", "staff"],
+    category: "main",
+  },
+  {
+    title: "Leave Notification",
+    href: "/dashboard/leave-notification",
+    icon: Briefcase,
+    roles: ["admin", "it-admin", "department_head", "regional_manager", "staff"],
     category: "main",
   },
   {
