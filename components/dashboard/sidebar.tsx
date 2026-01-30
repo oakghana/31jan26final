@@ -197,7 +197,7 @@ const navigationItems = [
     title: "Settings",
     href: "/dashboard/settings",
     icon: Settings,
-    roles: ["admin", "department_head", "staff"],
+    roles: ["admin", "department_head", "staff", "regional_manager"],
     category: "settings",
   },
 ]
@@ -278,7 +278,14 @@ export function Sidebar({ user, profile }: SidebarProps) {
       ]
     : navigationItems
 
-  const filteredNavItems = allNavigationItems.filter((item) => item.roles.includes(profile?.role || "staff"))
+  const currentRole = (profile?.role || "staff").toString()
+  const filteredNavItems = allNavigationItems.filter((item) => {
+    // Show item if explicitly allowed for the user's role
+    if (item.roles.map((r) => r.toLowerCase()).includes(currentRole.toLowerCase())) return true
+    // Also show items that are allowed to `staff` to any unknown/custom role so basic settings are accessible
+    if (item.roles.includes("staff")) return true
+    return false
+  })
 
   const mainItems = filteredNavItems.filter((item) => item.category === "main")
   const adminItems = filteredNavItems.filter((item) => item.category === "admin")

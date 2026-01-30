@@ -289,6 +289,9 @@ export async function POST(request: NextRequest) {
     if (existingProfile) {
       console.log("[v0] Staff API - Updating existing profile:", authUser.user.id)
       // Update existing profile
+      // Ensure regional managers are not assigned to a department
+      const normalizedDepartmentId = role === "regional_manager" ? null : department_id || null
+
       const { data, error } = await adminSupabase
         .from("user_profiles")
         .update({
@@ -296,7 +299,7 @@ export async function POST(request: NextRequest) {
           first_name,
           last_name,
           employee_id,
-          department_id: department_id || null,
+          department_id: normalizedDepartmentId,
           assigned_location_id: assigned_location_id || null,
           position: position || null,
           role: role || "staff",
@@ -315,6 +318,9 @@ export async function POST(request: NextRequest) {
     } else {
       console.log("[v0] Staff API - Creating new profile:", authUser.user.id)
       // Insert new profile
+      // Ensure regional managers are not assigned to a department
+      const normalizedDepartmentIdInsert = role === "regional_manager" ? null : department_id || null
+
       const { data, error } = await adminSupabase
         .from("user_profiles")
         .insert({
@@ -323,7 +329,7 @@ export async function POST(request: NextRequest) {
           first_name,
           last_name,
           employee_id,
-          department_id: department_id || null,
+          department_id: normalizedDepartmentIdInsert,
           assigned_location_id: assigned_location_id || null,
           position: position || null,
           role: role || "staff",

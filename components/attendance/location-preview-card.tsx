@@ -27,6 +27,7 @@ export function LocationPreviewCard({ assignedLocation, locations = [] }: Locati
     isInRange: boolean
   } | null>(null)
   const { settings: deviceRadiusSettings } = useDeviceRadiusSettings()
+  const [assignedInRange, setAssignedInRange] = useState<boolean | null>(null)
 
   useEffect(() => {
     loadLocation()
@@ -35,8 +36,43 @@ export function LocationPreviewCard({ assignedLocation, locations = [] }: Locati
   useEffect(() => {
     if (userLocation && locations.length > 0) {
       findNearestLocation()
+      checkAssignedLocationRange()
     }
-  }, [userLocation, locations, deviceRadiusSettings])
+  }, [userLocation, locations, deviceRadiusSettings, assignedLocation])
+  const checkAssignedLocationRange = () => {
+    if (!userLocation || !assignedLocation) {
+      setAssignedInRange(null)
+      return
+    }
+    let proximityRadius = 100
+    const deviceInfo = getDeviceInfo()
+    if (deviceRadiusSettings) {
+      if (deviceInfo.device_type === "mobile") {
+        proximityRadius = deviceRadiusSettings.mobile.checkOut
+      } else if (deviceInfo.device_type === "tablet") {
+        proximityRadius = deviceRadiusSettings.tablet.checkOut
+      } else if (deviceInfo.device_type === "laptop") {
+        proximityRadius = deviceRadiusSettings.laptop.checkOut
+      } else if (deviceInfo.device_type === "desktop") {
+        proximityRadius = deviceRadiusSettings.desktop.checkOut
+      }
+    } else {
+      if (deviceInfo.isMobile || deviceInfo.isTablet) {
+        proximityRadius = 400
+      } else if (deviceInfo.isLaptop) {
+        proximityRadius = 500
+      } else {
+        proximityRadius = 1000
+      }
+    }
+    const dist = calculateDistance(
+      userLocation.latitude,
+      userLocation.longitude,
+      Number(assignedLocation.latitude),
+      Number(assignedLocation.longitude)
+    )
+    setAssignedInRange(dist <= proximityRadius)
+  }
 
   const loadLocation = async () => {
     try {
@@ -233,6 +269,20 @@ export function LocationPreviewCard({ assignedLocation, locations = [] }: Locati
                 <div className="flex items-center gap-2 mb-3">
                   <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                   <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-100">Your Assigned Location</h4>
+                  {assignedLocation.is_active === false && (
+                    <Badge variant="outline" className="bg-red-500/10 text-red-700 border-red-500/30 ml-2">Inactive</Badge>
+                  )}
+                  {assignedLocation.is_active !== false && assignedInRange !== null && (
+                    assignedInRange ? (
+                      <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-500/30 ml-2 flex items-center gap-1">
+                        <CheckCircle className="h-3 w-3" /> Within Range
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="bg-red-500/10 text-red-700 border-red-500/30 ml-2 flex items-center gap-1">
+                        <XCircle className="h-3 w-3" /> Out of Range
+                      </Badge>
+                    )
+                  )}
                 </div>
                 <div className="bg-white/60 dark:bg-gray-800/60 rounded-lg p-4 space-y-2">
                   <p className="font-semibold text-gray-900 dark:text-gray-100">{assignedLocation.name}</p>

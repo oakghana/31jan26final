@@ -20,10 +20,10 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
       }
 
-      // Check admin role
+      // Check admin, department_head or regional_manager role
       const { data: profile } = await supabase.from("user_profiles").select("role").eq("id", user.id).single()
 
-      if (!profile || !["admin", "department_head"].includes(profile.role)) {
+      if (!profile || !["admin", "department_head", "regional_manager"].includes(profile.role)) {
         return NextResponse.json({ error: "Insufficient permissions" }, { status: 403 })
       }
 

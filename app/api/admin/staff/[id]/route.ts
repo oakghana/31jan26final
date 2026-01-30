@@ -40,7 +40,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const body = await request.json()
     console.log("[v0] Update request body:", body)
 
-    const {
+    let {
       first_name,
       last_name,
       employee_id,
@@ -100,6 +100,11 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     }
 
     console.log("[v0] Processed location ID:", locationId)
+
+    // Ensure regional managers are not assigned to a department
+    if (role === "regional_manager") {
+      department_id = null
+    }
 
     let updateData: any = {
       first_name,

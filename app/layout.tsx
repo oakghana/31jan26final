@@ -4,7 +4,7 @@ import "./globals.css"
 import { NotificationProvider } from "@/components/ui/notification-system"
 import { TimeBasedThemeProvider } from "@/components/theme/time-based-theme-provider"
 import { PWAComponents } from "./pwa-components"
-import ClientOnly from "@/components/ui/client-only"
+import ClientOnly from "../components/ui/client-only"
 
 const inter = Inter({
   subsets: ["latin"],

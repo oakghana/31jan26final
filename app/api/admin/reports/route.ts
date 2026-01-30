@@ -15,11 +15,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    // Check if user has admin or department_head role
+    // Check if user has admin, department_head or regional_manager role
     const { data: profile } = await supabase.from("user_profiles").select("role").eq("id", user.id).single()
 
-    if (!profile || !["admin", "department_head"].includes(profile.role)) {
-      return NextResponse.json({ error: "Admin or Department Head access required" }, { status: 403 })
+    if (!profile || !["admin", "department_head", "regional_manager"].includes(profile.role)) {
+      return NextResponse.json({ error: "Admin, Department Head or Regional Manager access required" }, { status: 403 })
     }
 
     const { searchParams } = new URL(request.url)

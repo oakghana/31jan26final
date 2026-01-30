@@ -147,12 +147,14 @@ export function AttendanceReports() {
   const [users, setUsers] = useState<SimpleUser[]>([])
 
   useEffect(() => {
-    fetchUserProfile()
-    fetchReport()
-    fetchDepartments()
-    fetchUsers()
-    fetchLocations()
-    fetchDistricts()
+    // Load profile and lookup data first, then fetch the report to avoid race conditions
+    const init = async () => {
+      await fetchUserProfile()
+      await Promise.all([fetchDepartments(), fetchUsers(), fetchLocations(), fetchDistricts()])
+      await fetchReport()
+    }
+
+    init()
   }, [startDate, endDate, selectedDepartment, selectedUser, selectedLocation, selectedDistrict])
 
   const fetchUserProfile = async () => {

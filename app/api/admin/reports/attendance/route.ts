@@ -12,7 +12,6 @@ export async function GET(request: NextRequest) {
       data: { user },
       error: authError,
     } = await supabase.auth.getUser()
-
     if (authError || !user) {
       console.error("[v0] Reports API - Auth error:", authError)
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
