@@ -11,6 +11,12 @@ export interface DeviceInfo {
 }
 
 export function generateDeviceId(): string {
+  // If not in a browser environment, return a stable fallback
+  if (typeof window === "undefined" || typeof navigator === "undefined" || typeof document === "undefined") {
+    // Use a pseudo-random stable id fallback for server-side contexts
+    return `SRV:${Math.abs((Date.now() ^ Math.floor(Math.random() * 1e9))).toString(16)}`
+  }
+
   // Create a comprehensive device fingerprint that mimics MAC address uniqueness
   const canvas = document.createElement("canvas")
   const ctx = canvas.getContext("2d")
@@ -53,6 +59,19 @@ export function generateDeviceId(): string {
 }
 
 export function getDeviceInfo(): DeviceInfo {
+  if (typeof window === "undefined" || typeof navigator === "undefined") {
+    return {
+      device_id: generateDeviceId(),
+      device_name: "Server",
+      device_type: "server",
+      browser_info: "server",
+      isMobile: false,
+      isTablet: false,
+      isDesktop: false,
+      isLaptop: false,
+    }
+  }
+
   const deviceId = generateDeviceId()
 
   // Detect device type

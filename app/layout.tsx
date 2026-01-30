@@ -4,6 +4,7 @@ import "./globals.css"
 import { NotificationProvider } from "@/components/ui/notification-system"
 import { TimeBasedThemeProvider } from "@/components/theme/time-based-theme-provider"
 import { PWAComponents } from "./pwa-components"
+import ClientOnly from "@/components/ui/client-only"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -69,10 +70,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}>
       <body className="font-sans">
-        <TimeBasedThemeProvider>
-          <NotificationProvider>{children}</NotificationProvider>
-          <PWAComponents />
-        </TimeBasedThemeProvider>
+        <ClientOnly>
+          <TimeBasedThemeProvider>
+            <NotificationProvider>{children}</NotificationProvider>
+            <PWAComponents />
+          </TimeBasedThemeProvider>
+        </ClientOnly>
       </body>
     </html>
   )

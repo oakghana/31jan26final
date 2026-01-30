@@ -63,6 +63,18 @@ export function detectWindowsLocationCapabilities(): {
   hasKnownIssues: boolean
   issueDescription?: string
 } {
+  if (typeof window === "undefined" || typeof navigator === "undefined") {
+    return {
+      isWindows: false,
+      hasGPS: false,
+      hasWiFi: false,
+      supportedSources: [],
+      recommendedSettings: { enableHighAccuracy: false, timeout: 8000, maximumAge: 0 },
+      browserName: "server",
+      hasKnownIssues: false,
+    }
+  }
+
   const userAgent = navigator.userAgent.toLowerCase()
   const isWindows = userAgent.includes("windows")
 
@@ -117,6 +129,10 @@ export function detectBrowser(): {
   version: string
   hasGPSIssues: boolean
 } {
+  if (typeof navigator === "undefined") {
+    return { name: "server", version: "", hasGPSIssues: false }
+  }
+
   const userAgent = navigator.userAgent.toLowerCase()
   let name = "Unknown"
   let version = ""
