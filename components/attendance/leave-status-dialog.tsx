@@ -183,19 +183,19 @@ export function LeaveStatusDialog({ currentStatus, onStatusChange }: LeaveStatus
             <Label>Status</Label>
             <RadioGroup value={leaveType} onValueChange={(value: any) => setLeaveType(value)}>
               <div className="flex items-center space-x-2">
-                <RadioGroupItem value="active" id="active" />
+                <RadioGroupItem value="active" id="active" name="leaveType" />
                 <Label htmlFor="active" className="font-normal cursor-pointer">
                   Active (Working)
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
-                <RadioGroupItem value="on_leave" id="on_leave" />
+                <RadioGroupItem value="on_leave" id="on_leave" name="leaveType" />
                 <Label htmlFor="on_leave" className="font-normal cursor-pointer">
                   On Leave
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
-                <RadioGroupItem value="sick_leave" id="sick_leave" />
+                <RadioGroupItem value="sick_leave" id="sick_leave" name="leaveType" />
                 <Label htmlFor="sick_leave" className="font-normal cursor-pointer">
                   Sick Leave
                 </Label>

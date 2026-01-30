@@ -5,7 +5,14 @@ export function RadioGroup({ value, onValueChange, children, ...props }) {
     <div role="radiogroup" {...props}>
       {React.Children.map(children, child =>
         React.isValidElement(child)
-          ? React.cloneElement(child, { checked: child.props.value === value, onChange: () => onValueChange(child.props.value) })
+          ? React.cloneElement(child, {
+              checked: child.props.value === value,
+              onChange: (e) => {
+                if (onValueChange) {
+                  onValueChange(e.target.value);
+                }
+              }
+            })
           : child
       )}
     </div>
@@ -18,6 +25,7 @@ export function RadioGroupItem({ value, checked, onChange, id, children, ...prop
       <input
         type="radio"
         id={id}
+        name={props.name}
         value={value}
         checked={checked}
         onChange={onChange}
