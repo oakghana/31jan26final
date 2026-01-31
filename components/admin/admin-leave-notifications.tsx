@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, Tbody, Td, Th, Thead, Tr } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 export default function AdminLeaveNotifications() {
   const [leaveData, setLeaveData] = useState([]);
@@ -42,42 +43,42 @@ export default function AdminLeaveNotifications() {
         ) : (
           <div className="overflow-x-auto">
             <Table>
-              <Thead>
-                <Tr>
-                  <Th>Name</Th>
-                  <Th>Email</Th>
-                  <Th>Role</Th>
-                  <Th>Status</Th>
-                  <Th>Start Date</Th>
-                  <Th>End Date</Th>
-                  <Th>Reason</Th>
-                  <Th>Document</Th>
-                  <Th>Last Updated</Th>
-                </Tr>
-              </Thead>
-              <Tbody>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Start Date</TableHead>
+                  <TableHead>End Date</TableHead>
+                  <TableHead>Reason</TableHead>
+                  <TableHead>Document</TableHead>
+                  <TableHead>Last Updated</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {leaveData.map((u) => (
-                  <Tr key={u.id}>
-                    <Td>{u.first_name} {u.last_name}</Td>
-                    <Td>{u.email}</Td>
-                    <Td><Badge>{u.role}</Badge></Td>
-                    <Td>
+                  <TableRow key={u.id}>
+                    <TableCell>{u.first_name} {u.last_name}</TableCell>
+                    <TableCell>{u.email}</TableCell>
+                    <TableCell><Badge>{u.role}</Badge></TableCell>
+                    <TableCell>
                       <Badge variant={u.leave_status === "active" ? "default" : u.leave_status === "on_leave" ? "secondary" : "destructive"}>
                         {u.leave_status?.replace("_", " ") || "-"}
                       </Badge>
-                    </Td>
-                    <Td>{u.leave_start_date || "-"}</Td>
-                    <Td>{u.leave_end_date || "-"}</Td>
-                    <Td>{u.leave_reason || "-"}</Td>
-                    <Td>
+                    </TableCell>
+                    <TableCell>{u.leave_start_date || "-"}</TableCell>
+                    <TableCell>{u.leave_end_date || "-"}</TableCell>
+                    <TableCell>{u.leave_reason || "-"}</TableCell>
+                    <TableCell>
                       {u.leave_document_url ? (
                         <a href={u.leave_document_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">View</a>
                       ) : "-"}
-                    </Td>
-                    <Td>{u.updated_at ? new Date(u.updated_at).toLocaleString() : "-"}</Td>
-                  </Tr>
+                    </TableCell>
+                    <TableCell>{u.updated_at ? new Date(u.updated_at).toLocaleString() : "-"}</TableCell>
+                  </TableRow>
                 ))}
-              </Tbody>
+              </TableBody>
             </Table>
           </div>
         )}

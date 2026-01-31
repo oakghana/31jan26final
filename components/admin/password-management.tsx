@@ -180,7 +180,12 @@ export function PasswordManagement({ userId, userEmail, isAdmin = false }: Passw
         setConfirmPassword("")
         setIsChangePasswordOpen(false)
       } else {
-        setError(result.error || "Failed to change password")
+        // Handle detailed password validation errors
+        if (result.details && Array.isArray(result.details)) {
+          setError(`Password requirements not met:\n• ${result.details.join('\n• ')}`)
+        } else {
+          setError(result.error || "Failed to change password")
+        }
       }
     } catch (error) {
       setError("Failed to change password")
@@ -331,6 +336,17 @@ export function PasswordManagement({ userId, userEmail, isAdmin = false }: Passw
             </DialogHeader>
 
             <div className="space-y-4">
+              {!isAdmin && (
+                <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md">
+                  <p className="font-medium mb-1">Password Requirements:</p>
+                  <ul className="list-disc list-inside space-y-1">
+                    <li>At least 6 characters long</li>
+                    <li>At least one uppercase letter (A-Z)</li>
+                    <li>At least one lowercase letter (a-z)</li>
+                    <li>At least one number (0-9)</li>
+                  </ul>
+                </div>
+              )}
               {isAdmin ? (
                 <div>
                   <Label htmlFor="adminNewPassword">New Password</Label>

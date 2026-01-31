@@ -48,8 +48,8 @@ export function sanitizeInput(input: string): string {
 export function validatePassword(password: string): { isValid: boolean; errors: string[] } {
   const errors: string[] = []
 
-  if (password.length < 8) {
-    errors.push("Password must be at least 8 characters long")
+  if (password.length < 6) {
+    errors.push("Password must be at least 6 characters long")
   }
 
   if (!/[A-Z]/.test(password)) {
@@ -64,9 +64,10 @@ export function validatePassword(password: string): { isValid: boolean; errors: 
     errors.push("Password must contain at least one number")
   }
 
-  if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
-    errors.push("Password must contain at least one special character")
-  }
+  // Special characters are now optional
+  // if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+  //   errors.push("Password must contain at least one special character")
+  // }
 
   return {
     isValid: errors.length === 0,

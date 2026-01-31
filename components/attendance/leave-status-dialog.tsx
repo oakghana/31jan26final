@@ -122,8 +122,8 @@ export function LeaveStatusDialog({ currentStatus, onStatusChange }: LeaveStatus
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           leave_status: leaveType,
-          leave_start_date: startDate?.toISOString().split("T")[0],
-          leave_end_date: endDate?.toISOString().split("T")[0],
+          leave_start_date: startDate ? startDate.toISOString().split("T")[0] : null,
+          leave_end_date: endDate ? endDate.toISOString().split("T")[0] : null,
           leave_reason: reason || null,
           leave_document_url: fileUrl,
         }),
